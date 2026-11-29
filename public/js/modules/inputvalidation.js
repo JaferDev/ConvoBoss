@@ -170,7 +170,8 @@ function EnterPost(title, body, img, desc)
                                                 , "createPostBody");
 
     const imgField = new Field("image", img, {} , "createPostImg");
-
+    
+    console.log(desc);
     const descField = new Field("desc", desc, {"Description cannot be greater than 64 characters": desc.length < 64}
                                                 , "createPostDesc");
 
@@ -184,7 +185,7 @@ function EnterPost(title, body, img, desc)
     const fields = [titleField, bodyField, imgField, descField];
     if (!ValidateForm(fields)) return false;
     console.log("Validated");
-    CreatePost(title, ReadSession("username"), body, img);
+    CreatePost(ReadSession("username"), title, body, desc, new Date, img);
     return true;
 }
 

@@ -19,4 +19,21 @@ function ReadStorage(key)
     return JSON.parse(localStorage.getItem(key));
 }
 
-export {AppendStorage, WriteStorage, ReadStorage};
+function UpdateStorage(key, keyID, value, valueID)
+{
+    let values = ReadStorage(key);
+    if (values === null) return;
+
+    for(let i = 0; i < values.length; i++)
+    {
+        if (values[i][keyID] == valueID) 
+        {
+            values[i] = value;
+            break;
+        }
+    }
+    
+    WriteStorage(values, key);
+}
+
+export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage };

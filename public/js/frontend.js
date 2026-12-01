@@ -1,6 +1,7 @@
 import {RegisterValidation, LoginValidation, EnterPost } from './modules/inputvalidation.js';
 import { DisplayPosts, ClickFollow, ClickLike } from './modules/posthandler.js';
 import { ReadSession } from './modules/sessionhandler.js';
+import { DisplayProfile } from './modules/profilehandler.js';
 
 class Page{
     /**
@@ -59,7 +60,8 @@ function DynamicPages(page)
         case "ProfilePage":
             console.log("Profile Page Loaded");
             document.getElementById("ProfilePostsContainer").innerHTML = "";
-            DisplayPosts(5, ReadSession("username"), "ProfilePostsContainer");
+            DisplayPosts(5, ReadSession("username"), "ProfilePostsContainer", true);
+            DisplayProfile(ReadSession("username"));
             break;
         default:
             break;
@@ -120,5 +122,5 @@ function CreatePost()
     const img = document.getElementById("createPostImg");
     const desc = document.getElementById("createPostDesc").value;
 
-    EnterPost(title, body, img, desc);
+    EnterPost(title, body, img, desc)
 }

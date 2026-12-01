@@ -1,6 +1,7 @@
-import { ReadStorage, WriteStorage, AppendStorage, UpdateStorage } from "./storagehandler.js";
+import { ReadStorage, AppendStorage, UpdateStorage } from "./storagehandler.js";
 import { ReadSession } from "./sessionhandler.js";
 import { Post } from "./data.js"
+import { GetFirstN, GetPost, GetUser } from "./algorithms.js";
 
 let loggedInUser = GetUser(ReadSession("username"));
 
@@ -8,37 +9,27 @@ function CreatePost(user, title, body, desc, datePosted, imgPath)
 {
     console.log(user, title, body, desc, datePosted);
     const newPost = new Post(user, title, body, desc, datePosted); //Add imgPath
-    GetUser(user).posts.push(newPost.postID);
+    let userObj = GetUser(user);
+    userObj.posts.push(newPost.postID);
+
     AppendStorage(newPost, "posts");
+    UpdateStorage("users", "username", userObj, user);
 }
 
-function DisplayPosts(numPosts = 5, username = "", id = "PostsArea")
+function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage = false)
 {
     loggedInUser = GetUser(ReadSession("username"));
     let posts = ReadStorage("posts");
-    console.log(posts);
+    if (posts === null) PromptPost();
+    
     if (username != "") posts = posts.filter(post => post.user == username);
     else posts = posts.filter(post => post.user != loggedInUser.username);
 
     if (posts.length > numPosts) posts = GetFirstN(posts, numPosts);
-    posts.forEach(post => { DisplayPost(post, id); });
+    posts.forEach(post => { DisplayPost(post, id, profilePage); });
 }
 
-function GetFirstN(posts, numPosts)
-{
-    return ShuffleArray(posts).slice(0, numPosts - 1);
-}
-
-function ShuffleArray(array) 
-{
-    for (let i = array.length - 1; i >= 1; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
-    }
-    return array;
-}
-
-function DisplayPost(post, id = "PostsArea")
+function DisplayPost(post, id = "PostsArea", profilePage)
 {
     loggedInUser = GetUser(ReadSession("username"));
     const user = GetUser(post.user);
@@ -48,7 +39,7 @@ function DisplayPost(post, id = "PostsArea")
                         <div class="PostHeader">
                             <img class="postPFP" src="sprites/profile.png">
                             <p class="postAuthor">${user.username}</p>
-                            <img id="followBtn${post.postID}" class="followBtn" src="" onclick="ClickFollow('${post.postID}')">
+                    ` + CheckIfProfile(profilePage, post) + `
                         </div>  
                         <hr>
                         <div class="PostContent">
@@ -65,7 +56,13 @@ function DisplayPost(post, id = "PostsArea")
                     </div>`;
     
     document.getElementById(id).innerHTML += htmlCode;
-    DisplayFollowing(post);
+    if (!profilePage) DisplayFollowing(post);
+}
+
+function CheckIfProfile(profilePage, post)
+{
+    if (!profilePage) return ` <img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow('${post.postID}')">`;
+    return "";
 }
 
 function AddViewer(post)
@@ -73,19 +70,7 @@ function AddViewer(post)
     if (post.views.includes(loggedInUser)) return;
 
     post.views.push(loggedInUser.username);
-    UpdateStorage("posts", "user", post, post.user);
-}
-
-function GetUser(username)
-{
-    const users = ReadStorage("users");
-    for(let i = 0; i < users.length; i++) if (users[i].username == username) return users[i];
-}
-
-function GetPost(postID)
-{
-    const posts = ReadStorage("posts");
-    for(let i = 0; i < posts.length; i++) if (posts[i].postID == postID) return posts[i];
+    UpdateStorage("posts", "postID", post, post.postID);
 }
 
 function GetPostDate(date)
@@ -103,7 +88,7 @@ function ClickLike(postID)
     if (post.likes.includes(loggedInUser.username)) UnlikePost(post);
     else LikePost(post);
 
-    UpdateStorage("posts", "user", post, post.user);
+    UpdateStorage("posts", "postID", post, post.postID);
 }
 
 function LikePost(post)
@@ -123,8 +108,9 @@ function UnlikePost(post)
 function ClickFollow(postID)
 {
     const post = GetPost(postID);
+    console.log(post);
     const postUser = GetUser(post.user);
-    if (postUser.followers.includes(loggedInUser.username)) UnfollowUser(postUser);
+    if (postUser.followers.includes(loggedInUser.username) || loggedInUser.following.includes(postUser.username)) UnfollowUser(postUser);
     else FollowUser(postUser);
 
     UpdateStorage("users", "username", postUser, postUser.username);

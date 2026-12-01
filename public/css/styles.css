@@ -153,7 +153,17 @@ p.Error{
     line-height: 15px;
     margin-bottom: 5px;
     max-width: 80%;
-    
+}
+
+p.Success{
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    color: var(--success);
+    text-align: center;
+    line-height: 15px;
+    margin-bottom: 5px;
+    max-width: 80%;
 }
 
 img.Icon{
@@ -336,8 +346,10 @@ div.RightSidebar img:hover{
 div#PostsArea{
     display: flex;
     flex-direction: column;
-    gap: 100px;
+    gap: 30px;
     background-color: var(--background);
+    width: 70%;
+    margin-left: 17%;
 }
 
 div.Post{
@@ -470,6 +482,12 @@ div#ProfileContainer{
     width: 75%;
 }
 
+div#ProfilePostsContainer{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
 div#ProfileTop{
     display: flex;
     flex-direction: row;
@@ -482,11 +500,11 @@ div#ProfileTop img{
     height: 200px;
 }
 
-div#ProfileInfo{
+div.ProfileInfo{
     margin-top: 2%;
 }
 
-div#PostsInfo{
+div.PostsInfo{
     display: flex;
     flex-direction: row;
     gap: 10px;

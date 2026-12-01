@@ -105,7 +105,7 @@ function RegisterValidation(email, username, fullName, dob, password, confirmPas
     else profilePicField.value = "";
 
     let fields = [emailField, usernameField, passwordField, confirmPasswordField, dobField, profilePicField, fullnameField];
-    if (!ValidateForm(fields)) return false;
+    if (!ValidateForm(fields, "Registration Successful!")) return false;
 
     const newUser = new User(email, username, fullName, dob, password, profilePic, gender);
     AppendStorage(newUser, "users");
@@ -121,29 +121,30 @@ function LoginValidation(username, password)
     if (password !== null && user[1] !== null){ passwordField.conditions = {"Password doesn't match existing user" : user[1].password == password}; console.log(user[1].password == password);}
 
     const fields = [usernameField, passwordField];
-    if (!ValidateForm(fields)) return false;
+    if (!ValidateForm(fields, "Login Successful!")) return false;
 
     StartSession(username, "username");
     StartSession(true, "loggedIn");
     return true;
 }
 
-function ValidateForm(fields)
+function ValidateForm(fields, successMsg)
 {
     let validationPassed = true;
     fields.forEach(field => {   
         if (!field.Validate()) validationPassed = false;
     });
-
-    DisplayErrors(fields);
+    console.log(validationPassed);
+    DisplayErrors(fields, successMsg);
     return validationPassed;
 }
 
-function DisplayErrors(fields)
+function DisplayErrors(fields, successMsg)
 {
+    let success = true;
     fields.forEach(field => {
         const errorElement = document.getElementById(field.errorId);
-        if (field.errorMsg == "") //No error
+        if (field.errorMsg == "") //No error = success
         {
             errorElement.classList.remove("Error");
             errorElement.classList.add("Hidden");
@@ -151,12 +152,27 @@ function DisplayErrors(fields)
         }
         else //Error
         {
+            success = false;
             errorElement.classList.remove("Hidden");
             errorElement.classList.add("Error");
             errorElement.innerHTML = field.errorMsg;
             document.getElementById(field.id).style.border = "2px solid #e45858";
         }   
     });
+    if (fields.length <= 1) return;
+
+    const lastField = fields[fields.length - 1];
+    if (success) DisplaySuccess(lastField, successMsg);
+    else  lastField.classList.toggle("Success");
+}
+
+function DisplaySuccess(lastField, successMsg)
+{
+    const lastElement = document.getElementById(lastField.errorId)
+    lastElement.classList.remove("Hidden");
+    lastElement.classList.remove("Error");
+    lastElement.classList.add("Success");
+    lastElement.innerHTML = successMsg;
 }
 
 function EnterPost(title, body, img, desc)
@@ -183,7 +199,7 @@ function EnterPost(title, body, img, desc)
     }
 
     const fields = [titleField, bodyField, imgField, descField];
-    if (!ValidateForm(fields)) return false;
+    if (!ValidateForm(fields, "Post Created!")) return false;
     console.log("Validated");
     CreatePost(ReadSession("username"), title, body, desc, new Date, img);
     return true;

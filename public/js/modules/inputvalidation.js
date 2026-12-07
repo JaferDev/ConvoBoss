@@ -160,10 +160,10 @@ function DisplayErrors(fields, successMsg)
         }   
     });
     if (fields.length <= 1) return;
-
+    
     const lastField = fields[fields.length - 1];
     if (success) DisplaySuccess(lastField, successMsg);
-    else  lastField.classList.toggle("Success");
+    else  document.getElementById(lastField.errorId).classList.remove("Success");
 }
 
 function DisplaySuccess(lastField, successMsg)

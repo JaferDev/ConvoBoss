@@ -7,7 +7,6 @@ let loggedInUser = GetUser(ReadSession("username"));
 
 function CreatePost(user, title, body, desc, datePosted, imgPath)
 {
-    console.log(user, title, body, desc, datePosted);
     const newPost = new Post(user, title, body, desc, datePosted); //Add imgPath
     let userObj = GetUser(user);
     userObj.posts.push(newPost.postID);
@@ -62,7 +61,7 @@ function DisplayPost(post, id = "PostsArea", profilePage)
 function CheckIfProfile(profilePage, post)
 {
     if (!profilePage) return ` <img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow('${post.postID}')">`;
-    return "";
+    return ` <img id="deleteBtn${post.postID}" class="deleteBtn" src="sprites/delete.png" onclick="ClickDelete('${post.postID}')">`;
 }
 
 function AddViewer(post)
@@ -82,9 +81,6 @@ function GetPostDate(date)
 function ClickLike(postID)
 {
     const post = GetPost(postID);
-    console.log("Clicked Like");
-    console.log(post);
-    console.log(loggedInUser.username);
     if (post.likes.includes(loggedInUser.username)) UnlikePost(post);
     else LikePost(post);
 
@@ -93,14 +89,12 @@ function ClickLike(postID)
 
 function LikePost(post)
 {
-    console.log("Liking");
     post.likes.push(loggedInUser.username);
     document.getElementById(`postLike${post.postID}`).src = "sprites/heartfilled.png"
 }
 
 function UnlikePost(post)
 {
-    console.log("Unliking");
     post.likes = post.likes.filter(user => user != loggedInUser.username);
     document.getElementById(`postLike${post.postID}`).src = "sprites/heartunfilled.png"
 }
@@ -108,7 +102,6 @@ function UnlikePost(post)
 function ClickFollow(postID)
 {
     const post = GetPost(postID);
-    console.log(post);
     const postUser = GetUser(post.user);
     if (postUser.followers.includes(loggedInUser.username) || loggedInUser.following.includes(postUser.username)) UnfollowUser(postUser);
     else FollowUser(postUser);
@@ -134,8 +127,20 @@ function UnfollowUser(user)
 function DisplayFollowing(post)
 {
     const followBtn = document.getElementById(`followBtn${post.postID}`);
-    if (GetUser(post.user).followers.includes(loggedInUser.username)) followBtn.src = "sprites/followBtn.png"
-    else followBtn.src = "sprites/unfollowBtn.png"
+    if (GetUser(post.user).followers.includes(loggedInUser.username)) followBtn.src = "sprites/unfollowBtn.png"
+    else followBtn.src = "sprites/followBtn.png"
 }
 
-export { CreatePost, ClickLike, DisplayPost, ClickFollow, DisplayPosts };
+function CheckCharCount(inputId, countId, maxLen)
+{
+    const inputElement = document.getElementById(inputId);
+    const countElement = document.getElementById(countId);
+
+    inputElement.addEventListener("input", function(event)
+    {
+        if (inputElement.value === undefined) countElement.innerHTML = `0/${maxLen}`;
+        else countElement.innerHTML = `${inputElement.value.length}/${maxLen}`;
+    });
+}
+
+export { CreatePost, ClickLike, DisplayPost, ClickFollow, DisplayPosts, CheckCharCount };

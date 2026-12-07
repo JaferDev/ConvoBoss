@@ -13,6 +13,19 @@
   --success: #47d181;
   --warning: #f0b042;
   --error: #e45858;
+  /*Light Mode*/
+  --alt-primary: #ce272a;
+  --alt-secondary: #41c8c6;
+  --alt-accent: #3adfdc;
+  --alt-neutral: #6a767c;
+  --alt-background: #fbf9f9;
+  --alt-surface: #ffffff;
+  --alt-text: #221c1c;
+  --alt-mutedText: #847171;
+  --alt-success: #2bab60;
+  --alt-warning: #ec9c13;
+  --alt-error: #db2424;
+
 }
 
 /* Fonts */
@@ -47,6 +60,7 @@ div.TopNavbar img{
     padding-top: 20px;
     width: 100px;
     height: 100px;
+    cursor: pointer;
 }
 
 div.LeftSidebar{
@@ -86,14 +100,20 @@ div.ColumnContainer{
 }
 
 div.PageContainer{
-    width: 70%;
     background-color: var(--surface);
     border: 1px solid var(--neutral);
     border-radius: 5px;
-    margin-left: 17%;
+    margin-left: 14%;
     flex-direction: column;
     gap: 20px;
-    padding: 2%;
+    width: 60%;
+    padding: 5%;
+}
+
+div.PageContainer p.PageHead
+{
+    margin: 0;
+    margin-bottom: 1%;
 }
 
 /* Common Font sizes */
@@ -112,6 +132,7 @@ p.PageHead{
     padding: 0;
     margin: 5%;
     color: var(--primary);
+    text-transform: uppercase;
 }
 
 p.Title{
@@ -166,21 +187,62 @@ p.Success{
     max-width: 80%;
 }
 
+/* Commonly used classes */
+
+div.InputArea{
+    width: 80%;
+    padding: 5px;
+    justify-items: center;
+    border: 2px solid var(--background);
+    font-family: jersey10;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    transition: all ease 0.3s;
+}
+
+div.InputArea:hover{
+    width: 81%;
+}
+
+div.InputArea p{
+    font-size: 25px;
+    color: var(--mutedText);
+    margin: 5px;
+    width: 35%;
+}
+
+div.InputArea input, select, textarea{
+    font-size: 25px;
+    font-family: jersey10;
+    background-color: var(--background);
+    border: none;
+    border-radius: 3px;
+    padding-left: 10px;
+    color: var(--text);
+    width: 65%;
+}
+
+div.InputArea span{
+    font-size: 20px;
+    color: var(--mutedText);
+    width: 10%;
+}
+
+div.InputArea select option{
+    color: var(--text);
+    background-color: var(--surface);
+}
+
 img.Icon{
     width: 60px;
     height: 60px;
 }
 
-.LongInput{
-    width:80%;
-    height: 35px;
-    font-size: 25px;
-    border-radius: 5px;
-    margin: 5px;
-    font-family: jersey10;
-    padding-left: 10px;
-    color: var(--neutral);
-}
 
 .LongButton{
     border: 3px solid transparent;
@@ -207,7 +269,7 @@ img.Icon{
 }
 
 /* Button styled as a hyperlink */
-button#hlink{
+button.hlink{
     font-size: 30px;
     font-family: jersey10;
     text-decoration: underline;
@@ -219,14 +281,37 @@ button#hlink{
     padding: 0;
 }
 
-div#MediumGap{
-    margin: 3%;
+div.RightProfile{
+    border: 2px solid var(--mutedText);
+    border-radius: 3px;
+    background-color: var(--surface);
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    width: 13%;
+    height: 65px;
+    padding: 10px;
+    position: fixed;
+    right: 1%;
+    cursor: pointer;
+    transition: all ease 0.3s;
+}
+
+div.RightProfile p{
+    margin-top: 20px;
+}
+
+div.RightProfile:hover{
+    padding-top: 15px;
+    padding-bottom: 15px;
+    border-color: var(--primary);
+    border: 4px solid var(--primary);
 }
 
 /* Page Specific */
 
 div.LeftCard{
-    width: 50%;
+    width: 750px;
     height: 700px;
     border: 5px var(--neutral) solid;
     border-radius: 7px;
@@ -234,6 +319,7 @@ div.LeftCard{
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    margin-left: 20px;
 }
 
 div.RightCard{
@@ -249,7 +335,7 @@ div#LoginCardContainer{
     flex-direction: row;
 }
 
-div#LoginContainer{
+div.LoginContainer{
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -257,11 +343,11 @@ div#LoginContainer{
     align-items: center;
 }
 
-div#LoginContainer {
+div.LoginContainer {
     margin-bottom: 2%;
 }
 
-div#LoginContainer a{
+div.LoginContainer a{
     margin-bottom: 2%;
     text-decoration: underline;
     color: var(--secondary)
@@ -273,45 +359,48 @@ div#RegisterContainer{
     display: flex;
 }
 
-div.LabelInput{
-    width: 81.5%;
-    display: flex;
-    background-color: rgb(255, 255, 255);
-    color: var(--neutral);
-    border-radius: 3px;
-    font-family: jersey10;
-    gap: 30px;
-    font-size: 25px;
-    height: 40px;
-    margin-top: 7px;
-    margin-bottom: 7px;
-}
-
-div.LabelInput p{
-    width: 50%;
-    padding: 0;
-    margin: 0;
-    padding-top: 5px;
-    padding-left: 5px;
-}
-
-div.LabelInput input{
-    padding-top: 5px;
-    font-family: jersey10;
-    font-size: 20px;
-}
-
-select#gender{
-    width: 81.5%;
-    color: var(--neutral);
-}
-
 /* Posts */
-div#PostsArea{
+div#CentreColumn{
+    margin-left: 14%;
     width: 70%;
     height: 100%;
-    margin-left: 17%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+div.MainTabs{
+    display: flex;
+    flex-direction: row;
+    text-align: center;
+    justify-items: center;
+    margin-left: 5%;
+    margin-right: 5%;
     background-color: var(--surface);
+}
+
+div.MainTabs p {
+    cursor: pointer;
+    color: var(--secondary);
+    margin: 0;
+    width: 33.3%;
+    height: 100%;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    transition: all ease 0.25s;
+    border: 1px solid var(--mutedText);
+    border-radius: 5px;
+}
+
+div.MainTabs p:hover{
+    letter-spacing: 1px;;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+div#PostsArea{
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
 }
 
 div.RightSidebar{
@@ -343,15 +432,6 @@ div.RightSidebar img:hover{
 
 /* Post Card */
 
-div#PostsArea{
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-    background-color: var(--background);
-    width: 70%;
-    margin-left: 17%;
-}
-
 div.Post{
     display: flex;
     flex-direction: column;
@@ -362,7 +442,7 @@ div.Post{
 
 div.Post hr{
     width: 99%;
-    color: var(--neutral);
+    color: var(--mutedText);
 }
 
 div.PostHeader{
@@ -405,6 +485,19 @@ img.followBtn:hover{
     transform: scale(1.05);
 }
 
+div.PostHeader img.deleteBtn{
+    width: 50px;
+    height: 50px;
+    position: absolute;
+    right: 20%;
+    cursor: pointer;
+    transition: all ease 0.3s;
+}
+
+img.deleteBtn:hover{
+    transform: scale(1.05);
+}
+
 div.PostContent{
     display: flex;
     flex-direction: column;
@@ -421,6 +514,7 @@ p.postTitle{
     text-align: center;
     margin-left: auto;
     margin-right: auto;
+    color: var(--primary)
 }
 
 img.postImg{
@@ -474,7 +568,7 @@ p.postDate{
 /* Profiles */
 
 div#ProfileContainer{
-    margin-left: 13%;
+    margin-left: 14%;
     display: flex;
     flex-direction: column;
     gap: 30px;
@@ -496,6 +590,8 @@ div#ProfileTop{
 }
 
 div#ProfileTop img{
+    border: 3px solid #f24a4a66;
+    border-radius: 100px;
     width: 200px;
     height: 200px;
 }
@@ -520,8 +616,8 @@ img.deleteBtn{
 
 /* About Page */
 
-div#AboutContainer p{
-    margin-top: 5px;
+div#AboutContainer p.Body{
+    margin-top: 10px;
     margin-bottom: 5px;
 }
 
@@ -530,13 +626,20 @@ div#ContactMe{
     width: 80%;
     margin-left: auto;
     margin-right: auto;
+    transition: all ease 0.3s;
+}
+
+div#ContactMe:hover{
+    letter-spacing: 1px;
+    margin-top: 20px;
+    background-color: var(--background);
 }
 
 div#ContactMe p#ContactHead{
     margin-top: 2%;
     margin-bottom: 3%;
     font-size: 50px;
-    color: var(--secondary);
+    color: var(--mutedText);
 }
 
 div#ContactMe div#ContactInfo{
@@ -560,21 +663,14 @@ div#ContactMe div#ContactInfo a p{
 
 /* Create Posts */
 
-div#CreatePostContainer div#CreatePost{
-    margin-left: 10%;
-    width: 90%;
+div#CreatePost{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    justify-items: center;
 }
 
-div#CreatePostContainer textarea#createPostBody{
-    height: 200px;
-}
-
-
-
-div#CreatePostContainer button{
-    margin-left: auto;
-    margin-right: auto;
-}
 
 textarea{
     resize: none;
@@ -583,38 +679,51 @@ textarea{
 /* Settings Page */
 
 div#SettingsContainer{
-    justify-content: left;
-}
-
-div#SettingsContainer div{
-    border: 2px solid var(--neutral);
-    border-radius: 5px;
+    justify-items: center;
+    align-items: center;
     display: flex;
-    flex-direction: row;
-    gap: 15px;
-    justify-items: left;
-    padding: 5px;
+    flex-direction: column;
+    gap: 5px;
 }
 
-div#SettingsContainer div p{
-    margin-top: 5px;
-}
-
-div#SettingsContainer div img{
-    margin-top: 15px;
-}
-
-div#SettingsContainer div input{
-    margin-top: 20px;
-}
-
-div#SettingsContainer textarea{
-    height: 100px;
-}
-
-div#SettingsContainer button{
-    margin-right: auto;
+button.ToggleLight{
+    width: 80%;
     margin-left: auto;
+    margin-right: auto;
+    border-radius: 5px;
+    font-family: jersey10;
+    font-size: 30px;
+    background-color: var(--background);
+    border: 2px solid var(--text);
+    color: var(--text);   
+    margin-bottom: 30px;
+    height: 45px;
+    transition: all ease 0.3s;
+}
+button.ToggleLight:hover{
+    background-color: var(--text);
+    border: 2px solid var(--background);
+    color: var(--background);
+}
+
+button.ToggleDark{
+    width: 80%;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 5px;
+    font-family: jersey10;
+    font-size: 30px;
+    background-color: var(--text);
+    border: 2px solid var(--background);
+    color: var(--background);
+    margin-bottom: 30px;
+    height: 45px;
+    transition: all ease 0.3s;
+}
+button.ToggleDark:hover{
+    background-color: var(--background);
+    border: 2px solid var(--text);
+    color: var(--text);
 }
 
 /* Search Page */
@@ -642,7 +751,7 @@ div#SearchBar{
 }
 
 div#SearchBar input{
-    height: 40px;
+    height: 45px;
     width: 70%;
     border: none;
     background-color: none;
@@ -650,14 +759,16 @@ div#SearchBar input{
     font-size: 30px;
     color: var(--mutedText);
     font-family: jersey10;
-    padding-left: 20px;
-
+    padding-left: 20px;   
 }
 
 div#SearchBar img{
     margin-left: 100px;
+    margin-top: 2px;
     width: 40px;
     height: 40px;
+    position: absolute;
+    cursor: pointer;
 }
 
 div#SearchResults{
@@ -682,16 +793,17 @@ div.SearchProfile{
     background-color: var(--background);
     border-radius: 5px;
     cursor: pointer;
+    border-color: var(--surface);
 
-    transition: all ease 0.5s;
+    transition: all ease 0.4s;
 }
 
 div.SearchProfile:hover{
-    margin-top: 5px;
-    margin-bottom: 5px;
-    height: 85px;
-    border-radius: 10px;
-    background-color: var(--background);
+    margin-top: 3px;
+    margin-bottom: 3px;
+    border: 2px solid var(--primary);
+    transform: scale(1.01);
+    letter-spacing: 3px;
 }
 
 div.SearchProfile img{

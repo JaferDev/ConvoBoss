@@ -18,12 +18,20 @@
 
                 <div class="RightCard">
                     <p class="PageHead">LOG IN</p>
-                    <div id="LoginContainer">
-                        <input class="LongInput" id="loginUsername" type="text" placeholder="Username">
+                    <div class="LoginContainer">
+                        <div class="InputArea">
+                            <p>Username: </p>
+                            <input id="loginUsername" type="text" placeholder="(e.g. user123)">
+                        </div>
                         <p class="Hidden" id="errorloginUsername"></p>
-                        <input class="LongInput" id="loginPassword" type="password" placeholder="Password">
+
+                        <div class="InputArea">
+                            <p>Password: </p>
+                            <input id="loginPassword" type="password">
+                        </div>
                         <p class="Hidden" id="errorloginPassword"></p>
-                        <button id="hlink" onclick="ChangePage('RegisterPage')">Register Here</button>
+
+                        <button class="hlink" onclick="ChangePage('RegisterPage')">Register Here</button>
                         <br>
                         <button class="LongButton" id="loginBtn" onclick="Login()">Log In</button>
                         <br>
@@ -35,7 +43,7 @@
         <div id="RegisterPage" class="Page">
             <div id="RegisterContainer">
                 <div class="LeftCard">
-                    <div class="TopNavbar" onclick="ChangePage('RegisterPage', 'LoginPage')">
+                    <div class="TopNavbar" onclick="ChangePage('LoginPage')">
                         <img src="sprites/icon.png">
                         <p class="PageHead">ConvoBoss</p>
                     </div>
@@ -43,30 +51,59 @@
 
                 <div class="RightCard">
                     <p class="PageHead">REGISTER</p>
-                    <div id="LoginContainer">
-                        <input class="LongInput" id="email" type="email" placeholder="Email (e.g: abc@xyz.com)" autofocus maxlength="64">
-                        <p id="erroremail" class="Hidden">test</p>
-                        <input class="LongInput" id="username" type="text" placeholder="Username" maxlength="16">
-                        <p id="errorusername" class="Hidden">test</p>
-                        <input class="LongInput" id="fullName" type="text" placeholder="Full Name" maxlength="64">
-                        <p id="errorfullName" class="Hidden">test</p>
-                        <input class="LongInput" id="dob" type="date" max="2020-01-01" min="1900-01-01">
-                        <p id="errordob" class="Hidden">test<br>test</p>
-                        <input class="LongInput" id="password" type="password" placeholder="Password" maxLength="16">
-                        <p id="errorpassword" class="Hidden">test</p>
-                        <input class="LongInput" id="confirmPassword" type="password" placeholder="Confirm Password" maxlength="16">
-                        <p id="errorconfirmPassword" class="Hidden">test</p>
-                        <div class="LabelInput">
-                            <p>Profile Picture</p>
+                    <div class="LoginContainer">
+                        <div class="InputArea">
+                            <p>Email: </p>
+                            <input id="email" type="email" placeholder="(e.g. abc@xyz.com)" autofocus maxlength="64">
+                        </div>
+                        <p id="erroremail" class="Hidden"></p>
+                        
+                        <div class="InputArea">
+                            <p>Username: </p>
+                            <input id="username" type="text" placeholder="(e.g. user123)" maxlength="16">
+                        </div>
+                        <p id="errorusername" class="Hidden"></p>
+
+                        <div class="InputArea">
+                            <p>Full Name: </p>
+                            <input id="fullName" type="text" placeholder="(e.g. Jafer Hussain)" maxlength="64">
+                        </div>
+                        <p id="errorfullName" class="Hidden"></p>
+
+                        <div class="InputArea">
+                            <p>Date of Birth: </p>
+                            <input id="dob" type="date" max="2020-01-01" min="1900-01-01">
+                        </div>
+                        <p id="errordob" class="Hidden"></p>
+
+                        <div class="InputArea">
+                            <p>Password: </p>
+                            <input id="password" type="password" maxLength="16">
+                        </div>
+                        <p id="errorpassword" class="Hidden"></p>
+
+                        <div class="InputArea">
+                            <p>Confirm Password: </p>
+                            <input id="confirmPassword" type="password" maxLength="16">
+                        </div>
+                        <p id="errorconfirmPassword" class="Hidden"></p>
+                        
+                        <div class="InputArea">
+                            <p>Profile Pic: </p>
                             <input id="profilePic" type="file" name="Pfp" accept="image/*">
                         </div>
                         <p id="errorprofilePic" class="Hidden">test</p>
-                        <select class="LongInput" id="gender" name="Gender">
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                        </select>
-                        <p>Already have an account? <button id="hlink" onclick="ChangePage('LoginPage')">Login</button></p> 
+                        
+                        <div class="InputArea">
+                            <p>Gender: </p>
+                            <select id="gender">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <p>Already have an account? <button class="hlink" onclick="ChangePage('LoginPage')">Login</button></p> 
                         <button class="LongButton" onclick=Register()>REGISTER</button>
                     </div>
                 </div> 
@@ -85,9 +122,19 @@
                     <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
                 </div>
 
-                <div id="PostsArea">
-                    <!--Post Card-->
-                    
+                <div id="CentreColumn">
+                    <div class="MainTabs">
+                        <p class="Subtitle">For You</p>
+                        <p class="Subtitle">Following</p>
+                        <p class="Subtitle">Followers</p>
+                    </div>
+                    <div id="PostsArea"></div>
+                </div>
+                
+
+                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="mainRightProfile">
+                    <img src="sprites/profile.png" class="Icon">
+                    <p class="Subtitle">j4hussain1</p>
                 </div>
             </div>
         </div>
@@ -110,95 +157,141 @@
         </div>
 
         <div id="AboutPage" class="Page">
-            <div class="LeftSidebar">
-                <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage')">
-                <img class="Icon" src="sprites/profile.png" title="Profile" onclick="ChangePage('ProfilePage')">
-                <img class="Icon" src="sprites/home.png" title="Home" onclick="ChangePage('ProfilePage')">
-                <img class="Icon" src="sprites/post.png" title="Post" onclick="ChangePage('PostPage')">
-                <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
-                <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
-                <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
-            </div>
+            <div class="ColumnContainer">
+                <div class="LeftSidebar">
+                    <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage')">
+                    <img class="Icon" src="sprites/profile.png" title="Profile" onclick="ChangePage('ProfilePage')">
+                    <img class="Icon" src="sprites/home.png" title="Home" onclick="ChangePage('ProfilePage')">
+                    <img class="Icon" src="sprites/post.png" title="Post" onclick="ChangePage('PostPage')">
+                    <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
+                    <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
+                    <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
+                </div>
 
-            <div id="AboutContainer" class="PageContainer">
-                <p class="PageHead">About</p>
-                <p class="Body">Okay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a test</p>
-                <div id="ContactMe">
-                    <p class="Title" id="ContactHead">Contact Me</p>
-                    <div id="ContactInfo">
-                        <a href="https://www.github.com/JaferDev" target="_blank">
-                            <p class="Subtitle">GitHub</p>
-                            <img class="Icon" src="sprites/github_logo.png">
-                        </a>
-                        <a href="https://www.linkedin.com/in/jafer-hussain-439279359/" target="_blank">
-                            <p class="Subtitle">LinkedIn</p>
-                            <img class="Icon" src="sprites/linkedin_logo.png">
-                        </a>
-                        <a href="mailto:jaferhussaindev@gmail.com" target="_blank">
-                            <p class="Subtitle">Email</p>
-                            <img class="Icon" src="sprites/email.png">
-                        </a>
+                <div id="AboutContainer" class="PageContainer">
+                    <p class="PageHead">About</p>
+                    <p class="Body">Okay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a test</p>
+                    <div id="ContactMe">
+                        <p class="Title" id="ContactHead">Contact Me</p>
+                        <div id="ContactInfo">
+                            <a href="https://www.github.com/JaferDev" target="_blank">
+                                <p class="Subtitle">GitHub</p>
+                                <img class="Icon" src="sprites/github_logo.png">
+                            </a>
+                            <a href="https://www.linkedin.com/in/jafer-hussain-439279359/" target="_blank">
+                                <p class="Subtitle">LinkedIn</p>
+                                <img class="Icon" src="sprites/linkedin_logo.png">
+                            </a>
+                            <a href="mailto:jaferhussaindev@gmail.com" target="_blank">
+                                <p class="Subtitle">Email</p>
+                                <img class="Icon" src="sprites/email.png">
+                            </a>
+                        </div>
                     </div>
+                </div>
+
+                <div class="RightProfile"  onclick="ChangePage('ProfilePage')" id="aboutRightProfile">
+                    <img src="sprites/profile.png" class="Icon">
+                    <p class="Subtitle">j4hussain1</p>
                 </div>
             </div>
         </div>
         
         <div id="PostPage" class="Page">
-           <div class="LeftSidebar">
-                <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage')">
-                <img class="Icon" src="sprites/profile.png" title="Profile" onclick="ChangePage('ProfilePage')">
-                <img class="Icon" src="sprites/home.png" title="Home" onclick="ChangePage('MainPage')">
-                <img class="Icon" src="sprites/post.png" title="Post" onclick="ChangePage('PostPage')">
-                <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
-                <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
-                <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
-            </div>
+            <div class="ColumnContainer">
+                <div class="LeftSidebar">
+                    <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage')">
+                    <img class="Icon" src="sprites/profile.png" title="Profile" onclick="ChangePage('ProfilePage')">
+                    <img class="Icon" src="sprites/home.png" title="Home" onclick="ChangePage('MainPage')">
+                    <img class="Icon" src="sprites/post.png" title="Post" onclick="ChangePage('PostPage')">
+                    <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
+                    <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
+                    <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
+                </div>
 
-            <div id="CreatePostContainer" class="PageContainer">
-                <div id="CreatePost">
-                    <p class="PageHead">CREATE</p>
-                    <textarea id="createPostTitle" placeholder="Title..." name="Title" class="LongInput"></textarea> 
-                    <span id="titleCnt">0/64</span>
-                    <p class="Hidden" id="errorcreatePostTitle"></p>
-                    <textarea id="createPostBody" placeholder="Body..." name="Body" class="LongInput" rows="4" cols="50"></textarea>
-                    <span id="bodyCnt">0/1024</span> 
-                    <p class="Hidden" id="errorcreatePostBody"></p> 
-                    <div class="LabelInput">
-                        <p class="Subtitle">Post Image (Optional)</p>
-                        <input id="createPostImg" type="file" name="Pfp" class="LongInput"> 
+                <div id="CreatePostContainer" class="PageContainer">
+                    <div id="CreatePost">
+                        <p class="PageHead">CREATE</p>
+                        <div class="InputArea">
+                            <p>Title: </p>
+                            <textarea id="createPostTitle" placeholder="Title..." name="Title"></textarea> 
+                            <span id="titleCnt" class="Caption">0/64</span>
+                        </div>
+                        <p class="Hidden" id="errorcreatePostTitle"></p>
+
+                        <div class="InputArea" id="postBody">
+                            <p>Body: </p>
+                            <textarea id="createPostBody" placeholder="Body..." name="Body"rows="4" cols="50"></textarea>
+                            <span id="bodyCnt" class="Caption">100/1024</span>
+                        </div>
+                        <p class="Hidden" id="errorcreatePostBody"></p> 
+
+                        <div class="InputArea">
+                            <p>Post Image (Optional): </p>
+                            <input id="createPostImg" type="file" name="Pfp"> 
+                        </div>
+                        <p class="Hidden" id="errorcreatePostImg"></p> 
+                        
+                        <div class="InputArea">
+                            <p>Description: </p>
+                            <textarea id="createPostDesc" placeholder="Description..." name="Description" rows="4" cols="10"></textarea>
+                        </div>
+                        <p class="Hidden" id="errorcreatePostDesc"></p>
+
+                        <button class="LongButton" onclick="CreatePost()">Post</button>
                     </div>
-                    <p class="Hidden" id="errorcreatePostImg"></p>
-                    <textarea id="createPostDesc" placeholder="Description..." name="Description" class="LongInput" rows="4" cols="10"></textarea>
-                    <p class="Hidden" id="errorcreatePostDesc"></p>
-                    <button class="LongButton" onclick="CreatePost()">Post</button>
+                </div>
+
+                <div class="RightProfile"  onclick="ChangePage('ProfilePage')" id="postRightProfile">
+                    <img src="sprites/profile.png" class="Icon">
+                    <p class="Subtitle">j4hussain1</p>
                 </div>
             </div>
         </div>
 
         <div id="SettingsPage" class="Page">
-            <div class="LeftSidebar">
-                <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage')">
-                <img class="Icon" src="sprites/profile.png" title="Profile" onclick="ChangePage('ProfilePage')">
-                <img class="Icon" src="sprites/home.png" title="Home" onclick="ChangePage('MainPage')">
-                <img class="Icon" src="sprites/post.png" title="Post" onclick="ChangePage('PostPage')">
-                <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
-                <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
-                <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
-            </div>
-
-            <div id="SettingsContainer" class="PageContainer">
-                <p class="PageHead">Edit Profile</p>  
-                <div> 
-                    <p class="Subtitle">Change Profile Picture</p>
-                    <img class="Icon" id="profilePic" src="sprites/profile.png"> 
-                    <input type="file" class="LongInput">
+            <div class="ColumnContainer">
+                <div class="LeftSidebar">
+                    <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage')">
+                    <img class="Icon" src="sprites/profile.png" title="Profile" onclick="ChangePage('ProfilePage')">
+                    <img class="Icon" src="sprites/home.png" title="Home" onclick="ChangePage('MainPage')">
+                    <img class="Icon" src="sprites/post.png" title="Post" onclick="ChangePage('PostPage')">
+                    <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
+                    <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
+                    <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
                 </div>
-                <div>
-                    <p class="Subtitle">Change Username</p>
-                    <input type="text" placeholder="Username" class="LongInput">
-                </div>                    
-                <button class="LongButton">Save Changes</button>
+
+                <div id="SettingsContainer" class="PageContainer">
+                    <p class="PageHead">Settings</p>  
+                    <div class="InputArea">
+                        <p>Change Profile Pic: </p>
+                        <input id="settingsProfilePic" type="file" name="Pfp" accept="image/*">
+                    </div>
+                    <p class="Hidden" id="errorsettingsProfilePic"></p>
+
+                    <div class="InputArea">
+                        <p>Change Username: </p>
+                        <input type="text" placeholder="Username" id="settingsUsername">
+                    </div>            
+                    <p class="Hidden" id="errorsettingsUsername"></p>
+
+                    <div class="InputArea">
+                        <p>Change Password: </p>
+                        <input type="password" placeholder="Password" id="settingsPassword">
+                    </div>            
+                    <p class="Hidden" id="errorsettingsPassword"></p>
+
+                    <button class="ToggleLight" onclick="ToggleMode()" id="toggleMode">Toggle Light Mode</button>
+
+                    <button class="LongButton">Save Changes</button>
+                </div>
+                
+                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="settingsRightProfile">
+                    <img src="sprites/profile.png" class="Icon">
+                    <p class="Subtitle">j4hussain1</p>
+                </div>
             </div>
+            
         </div>
 
         <div id="SearchPage" class="Page">
@@ -234,6 +327,11 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="searchRightProfile">
+                    <img src="sprites/profile.png" class="Icon">
+                    <p class="Subtitle">j4hussain1</p>
+            </div>
             </div>
         </div>
 

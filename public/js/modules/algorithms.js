@@ -26,6 +26,4 @@ function GetPost(postID)
     for(let i = 0; i < posts.length; i++) if (posts[i].postID == postID) return posts[i];
 }
 
-
-
 export {GetFirstN, ShuffleArray, GetUser, GetPost};

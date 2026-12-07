@@ -1,11 +1,10 @@
 import {RegisterValidation, LoginValidation, EnterPost } from './modules/inputvalidation.js';
-import { DisplayPosts, ClickFollow, ClickLike } from './modules/posthandler.js';
+import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount} from './modules/posthandler.js';
 import { ReadSession } from './modules/sessionhandler.js';
 import { DisplayProfile } from './modules/profilehandler.js';
 
 class Page{
     /**
-     * 
      * @param {string} id 
      */
     constructor(id)
@@ -33,6 +32,7 @@ window.Login = Login;
 window.CreatePost = CreatePost;
 window.ClickFollow = ClickFollow;
 window.ClickLike = ClickLike;
+window.ToggleMode = ToggleMode;
 
 /**
  * 
@@ -56,12 +56,27 @@ function DynamicPages(page)
         case "MainPage":
             document.getElementById("PostsArea").innerHTML = "";
             DisplayPosts(5);
+            DisplayRightProfile("mainRightProfile");
             break;
         case "ProfilePage":
             console.log("Profile Page Loaded");
             document.getElementById("ProfilePostsContainer").innerHTML = "";
             DisplayPosts(5, ReadSession("username"), "ProfilePostsContainer", true);
             DisplayProfile(ReadSession("username"));
+            break;
+        case "PostPage":
+            CheckCharCount("createPostTitle", "titleCnt", 64);
+            CheckCharCount("createPostBody", "bodyCnt", 1024);
+            DisplayRightProfile("postRightProfile");
+            break;
+        case "AboutPage":
+            DisplayRightProfile("aboutRightProfile");
+            break;
+        case "SearchPage":
+            DisplayRightProfile("searchRightProfile");
+            break;
+        case "SettingsPage":
+            DisplayRightProfile("settingsRightProfile");
             break;
         default:
             break;
@@ -123,4 +138,33 @@ function CreatePost()
     const desc = document.getElementById("createPostDesc").value;
 
     EnterPost(title, body, img, desc)
+}
+
+function DisplayRightProfile(pageId)
+{
+    const username = ReadSession("username");
+    document.getElementById(pageId).innerHTML = `
+        <img src="sprites/profile.png" class="Icon">
+        <p class="Subtitle">${username}</p>`;
+}
+
+function ToggleMode()
+{
+    //Array of names of dark mode variables
+    let variableNames = ["primary", "secondary", "accent", "neutral", "background", "surface", "text", "mutedText", "success", "warning", "error"];
+    let variableValues = [];
+    
+    //Copy of current variable values
+    let root = document.querySelector(":root");
+    let style = getComputedStyle(root);
+
+    for(let i = 0; i < variableNames.length; i++) variableValues.push(style.getPropertyValue(`--${variableNames[i]}`));
+    console.log(variableValues);
+    //Alt becomes current colour scheme
+    for(let i = 0; i < variableNames.length; i++)
+    {
+        let altValue = style.getPropertyValue(`--alt-${variableNames[i]}`);
+        root.style.setProperty(`--${variableNames[i]}`, altValue);
+        root.style.setProperty(`--alt-${variableNames[i]}`, variableValues[i]);
+    }
 }

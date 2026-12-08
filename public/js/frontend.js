@@ -1,5 +1,5 @@
 import {RegisterValidation, LoginValidation, EnterPost } from './modules/inputvalidation.js';
-import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount} from './modules/posthandler.js';
+import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount, ClickDelete } from './modules/posthandler.js';
 import { ReadSession } from './modules/sessionhandler.js';
 import { DisplayProfile } from './modules/profilehandler.js';
 
@@ -33,6 +33,7 @@ window.CreatePost = CreatePost;
 window.ClickFollow = ClickFollow;
 window.ClickLike = ClickLike;
 window.ToggleMode = ToggleMode;
+window.ClickDelete = ClickDelete;
 
 /**
  * 
@@ -153,7 +154,7 @@ function ToggleMode()
     //Array of names of dark mode variables
     let variableNames = ["primary", "secondary", "accent", "neutral", "background", "surface", "text", "mutedText", "success", "warning", "error"];
     let variableValues = [];
-    
+
     //Copy of current variable values
     let root = document.querySelector(":root");
     let style = getComputedStyle(root);

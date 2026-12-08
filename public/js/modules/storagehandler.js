@@ -36,4 +36,13 @@ function UpdateStorage(key, keyID, value, valueID)
     WriteStorage(values, key);
 }
 
-export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage };
+function DeleteStorage(key, keyID, value, valueID)
+{
+    let values = ReadStorage(key);
+    if (values === null) return;
+
+    values = values.filter(element => {element[keyID] != valueID});
+    WriteStorage(values, key);
+}
+
+export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage };

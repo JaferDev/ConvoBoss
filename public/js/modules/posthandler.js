@@ -1,4 +1,4 @@
-import { ReadStorage, AppendStorage, UpdateStorage } from "./storagehandler.js";
+import { ReadStorage, AppendStorage, UpdateStorage, DeleteStorage, WriteStorage } from "./storagehandler.js";
 import { ReadSession } from "./sessionhandler.js";
 import { Post } from "./data.js"
 import { GetFirstN, GetPost, GetUser } from "./algorithms.js";
@@ -111,7 +111,41 @@ function ClickFollow(postID)
 
     DisplayFollowing(post);    
 }
+
+function Filter(object, objKey, value)
+{
+    let tempObj = {};
+    for (let key in object)
+    {
+        if (key != objKey) tempObj[key] = object[key];
+        else 
+        {
+            object[objKey].forEach(element => {
+                if (element != value) {
+                    if (tempObj[objKey] === undefined) tempObj[objKey] = [element];
+                    else if (element != value) tempObj[objKey].push(element);
+                }
+            });
+        }
+    }
+
+    return tempObj;
+}
+
+function ClickDelete(postID)
+{
+    let post = GetPost(postID);
+    let postUser = GetUser(post.user);
+    let posts = ReadStorage("posts");
+    postUser = Filter(postUser, "posts", postID);
+    posts = posts.filter(userPost => userPost.postID != postID);
     
+    console.log(postUser);
+    console.log(posts);
+    UpdateStorage("users", "username", postUser, postUser.username);
+    WriteStorage(posts, "posts");
+}
+
 function FollowUser(user)
 {
     loggedInUser.following.push(user.username);
@@ -143,4 +177,4 @@ function CheckCharCount(inputId, countId, maxLen)
     });
 }
 
-export { CreatePost, ClickLike, DisplayPost, ClickFollow, DisplayPosts, CheckCharCount };
+export { CreatePost, ClickLike, DisplayPost, ClickFollow, DisplayPosts, CheckCharCount, ClickDelete };

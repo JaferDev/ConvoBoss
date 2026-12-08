@@ -79,11 +79,16 @@ div.LeftSidebar{
 
 div.LeftSidebar img{
     cursor: pointer;
-    transition: all ease 0.3s;
+    border: 0px solid;
+    border-color: var(--primary);
+    transition: all ease 0.2s;
 }
 
 div.LeftSidebar img:hover{
-    transform: scale(1.1);
+    border: 2px solid var(--primary);
+    border-radius: 30px;
+    transform: scale(1.05);
+    background-color: rgba(0, 0, 0, 0.7);
 }
 
 div.LeftSidebar img[src="sprites/icon.png"]{
@@ -242,7 +247,6 @@ img.Icon{
     width: 60px;
     height: 60px;
 }
-
 
 .LongButton{
     border: 3px solid transparent;

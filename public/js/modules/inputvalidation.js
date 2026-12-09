@@ -1,7 +1,8 @@
 import { User } from "./data.js";
-import { AppendStorage, WriteStorage, ReadStorage } from "./storagehandler.js";
+import { AppendStorage, WriteStorage, ReadStorage, UpdateStorage } from "./storagehandler.js";
 import { StartSession, ReadSession } from "./sessionhandler.js";
 import { CreatePost } from "./posthandler.js";
+import { GetUser } from "./algorithms.js";
 
 class Field
 {
@@ -40,13 +41,10 @@ function CheckSpecialChars(inputString)
 function CheckUserExists(username)
 {
     const users = ReadStorage("users");
-    console.log(users);
     if (users === null) return [false, null];
     
     for(let i = 0; i < users.length; i++)
     {
-        console.log(users[i].username);
-        console.log(username);
         if (users[i].username == username) return [true, users[i]];
     }
 
@@ -67,9 +65,8 @@ function CheckUserExists(username)
  */
 function RegisterValidation(email, username, fullName, dob, password, confirmPassword, profilePic, gender)
 {
-    const emailField = new Field("Email", email, {  "Email should include \".\"": email.includes("."),
-                                                    "Email should include \"@\"": email.includes("@"),
-                                                    "Email cannot include space": !email.includes(" "),
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const emailField = new Field("Email", email, {  "Email must be of the form (abc@xyz.com)": emailRegex.test(email),
                                                     "Email cannot be longer than 64 characters in total": email.length < 64}, "email");
 
     const usernameField = new Field("Username", username, { "Username cannot include special characters": !CheckSpecialChars(username), 
@@ -159,15 +156,15 @@ function DisplayErrors(fields, successMsg)
             document.getElementById(field.id).style.border = "2px solid #e45858";
         }   
     });
-    if (fields.length <= 1) return;
     
     const lastField = fields[fields.length - 1];
     if (success) DisplaySuccess(lastField, successMsg);
-    else  document.getElementById(lastField.errorId).classList.remove("Success");
+    else document.getElementById(lastField.errorId).classList.remove("Success");
 }
 
 function DisplaySuccess(lastField, successMsg)
 {
+    console.log("Success");
     const lastElement = document.getElementById(lastField.errorId)
     lastElement.classList.remove("Hidden");
     lastElement.classList.remove("Error");
@@ -205,4 +202,50 @@ function EnterPost(title, body, img, desc)
     return true;
 }
 
-export { RegisterValidation, LoginValidation, EnterPost };
+function ChangeProfile(profilePic, email, password)
+{
+    const profilePicField = new Field("Profile Picture", profilePic, {}, "settingsProfilePic");
+    if (profilePic.files.length != 0)
+    {
+        const pfpSize = profilePic.files[0].size; //Bytes
+        const maxFileSize = 1024*1024*10; //10MB
+        profilePicField.conditions = {"Image must be lesser than 10MB": pfpSize <= maxFileSize};
+    }
+    else profilePicField.value = "";
+
+    const passwordField = new Field("Password", password, { "Password must be at least 8 characters": password.length >= 8,
+                                                            "Password must contain at least one special character": CheckSpecialChars(password),
+                                                            "Password must contain at least one capital letter": /[A-Z]/.test(password),
+                                                            "Password must contain at least one small letter": /[a-z]/.test(password),
+                                                            "Password cannot be more than 16 characters": password.length < 17,}, "settingsPassword");
+    
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const emailField = new Field("Email", email, {  "Email must be of the form (abc@xyz.com)": emailRegex.test(email),
+                                                    "Email cannot be longer than 64 characters in total": email.length < 64}, "settingsEmail");
+
+    //Avoiding NULL check by Field.Validate()
+    if (password === "") password = " ";
+    if (email === "") email = " ";
+
+    let user = GetUser(ReadSession("username")); 
+    
+    if (profilePic.value = "") 
+    {
+        ValidateForm([profilePicField], "Profile Picture Changed");
+    }
+    if (email !== " ") 
+    {
+        ValidateForm([emailField], "Email Changed");
+        user.email = email;
+        UpdateStorage("users", "username", user, user.username);
+    }
+    if (password !== " ") 
+    {
+        ValidateForm([passwordField], "Password Changed"); 
+        user.password = password;   
+        UpdateStorage("users", "username", user, user.username);
+    }
+    console.log(user);
+}
+
+export { RegisterValidation, LoginValidation, EnterPost, ChangeProfile };

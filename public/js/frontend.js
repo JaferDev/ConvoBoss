@@ -1,4 +1,4 @@
-import {RegisterValidation, LoginValidation, EnterPost } from './modules/inputvalidation.js';
+import {RegisterValidation, LoginValidation, EnterPost, ChangeProfile } from './modules/inputvalidation.js';
 import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount, ClickDelete } from './modules/posthandler.js';
 import { ReadSession } from './modules/sessionhandler.js';
 import { DisplayProfile } from './modules/profilehandler.js';
@@ -37,6 +37,7 @@ window.ToggleMode = ToggleMode;
 window.ClickDelete = ClickDelete;
 window.GoToProfile = GoToProfile;
 window.SearchUser = SearchUser;
+window.ChangeProfile = AttemptChangingProfile;
 
 /**
  * 
@@ -204,4 +205,12 @@ function SearchUser()
 {
     const searchInputElement = document.getElementById("searchInput");
     new Searcher(searchInputElement.value).DisplaySearchResults();
+}
+
+function AttemptChangingProfile()
+{
+    const profilePic = document.getElementById("settingsProfilePic");
+    const email = document.getElementById("settingsEmail").value;
+    const password = document.getElementById("settingsPassword").value;
+    ChangeProfile(profilePic, email, password);
 }

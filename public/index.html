@@ -276,10 +276,10 @@
                     <p class="Hidden" id="errorsettingsProfilePic"></p>
 
                     <div class="InputArea">
-                        <p>Change Username: </p>
-                        <input type="text" placeholder="Username" id="settingsUsername">
+                        <p>Change Email: </p>
+                        <input type="email" placeholder="Email" id="settingsEmail">
                     </div>            
-                    <p class="Hidden" id="errorsettingsUsername"></p>
+                    <p class="Hidden" id="errorsettingsEmail"></p>
 
                     <div class="InputArea">
                         <p>Change Password: </p>
@@ -289,7 +289,7 @@
 
                     <button class="ToggleLight" onclick="ToggleMode()" id="toggleMode">Toggle Light Mode</button>
 
-                    <button class="LongButton">Save Changes</button>
+                    <button class="LongButton" onclick="ChangeProfile()">Save Changes</button>
                 </div>
                 
                 <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="settingsRightProfile">

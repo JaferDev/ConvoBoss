@@ -2,6 +2,7 @@ import {RegisterValidation, LoginValidation, EnterPost } from './modules/inputva
 import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount, ClickDelete } from './modules/posthandler.js';
 import { ReadSession } from './modules/sessionhandler.js';
 import { DisplayProfile } from './modules/profilehandler.js';
+import { Searcher } from './modules/searchhandler.js';
 
 class Page{
     /**
@@ -34,6 +35,8 @@ window.ClickFollow = ClickFollow;
 window.ClickLike = ClickLike;
 window.ToggleMode = ToggleMode;
 window.ClickDelete = ClickDelete;
+window.GoToProfile = GoToProfile;
+window.SearchUser = SearchUser;
 
 /**
  * 
@@ -60,6 +63,7 @@ function DynamicPages(page)
             DisplayRightProfile("mainRightProfile");
             break;
         case "ProfilePage":
+            DisplayRightProfile("profileRightProfile");
             console.log("Profile Page Loaded");
             document.getElementById("ProfilePostsContainer").innerHTML = "";
             DisplayPosts(5, ReadSession("username"), "ProfilePostsContainer", true);
@@ -96,7 +100,19 @@ function GetPage(pageName)
 
 function Init()
 {
-    ChangePage('LoginPage');
+    if (IsLoggedIn()) ChangePage("MainPage");
+    else ChangePage('LoginPage');
+    
+    AddListeners();
+}
+
+function AddListeners()
+{
+    //Search
+    const searchInputElement = document.getElementById("searchInput");
+    searchInputElement.addEventListener("keydown", function(event) {
+        if (event.key == "Enter") SearchUser();
+    });
 }
 
 function Register()
@@ -168,4 +184,24 @@ function ToggleMode()
         root.style.setProperty(`--${variableNames[i]}`, altValue);
         root.style.setProperty(`--alt-${variableNames[i]}`, variableValues[i]);
     }
+}
+
+function GoToProfile(username)
+{
+    ChangePage("ProfilePage");
+    document.getElementById("ProfilePostsContainer").innerHTML = "";
+    DisplayProfile(username);
+    DisplayPosts(5, username, "ProfilePostsContainer");
+}
+
+function IsLoggedIn()
+{
+    if (ReadSession("username") === null) return false;
+    return true;
+}
+
+function SearchUser()
+{
+    const searchInputElement = document.getElementById("searchInput");
+    new Searcher(searchInputElement.value).DisplaySearchResults();
 }

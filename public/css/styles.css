@@ -80,7 +80,8 @@ div.LeftSidebar{
 div.LeftSidebar img{
     cursor: pointer;
     border: 0px solid;
-    border-color: var(--primary);
+    border-color: rgba(255, 0, 0, 0);
+    border-radius: 10px;
     transition: all ease 0.2s;
 }
 
@@ -88,7 +89,7 @@ div.LeftSidebar img:hover{
     border: 2px solid var(--primary);
     border-radius: 30px;
     transform: scale(1.05);
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: var(--background);
 }
 
 div.LeftSidebar img[src="sprites/icon.png"]{
@@ -577,7 +578,7 @@ div#ProfileContainer{
     flex-direction: column;
     gap: 30px;
     margin-top: 3%;
-    width: 75%;
+    width: 70%;
 }
 
 div#ProfilePostsContainer{
@@ -807,7 +808,7 @@ div.SearchProfile:hover{
     margin-bottom: 3px;
     border: 2px solid var(--primary);
     transform: scale(1.01);
-    letter-spacing: 3px;
+    letter-spacing: 1px;
 }
 
 div.SearchProfile img{
@@ -821,4 +822,20 @@ div.SearchProfile img{
 div.SearchProfile p{
     margin: 0;
     margin-top: 7px;
+}
+
+div.SearchProfile p.Caption{
+    margin: 0;
+}
+
+div.SearchProfile p.Title{
+    text-align: left;
+    width: 65%;
+}
+
+div.SearchProfile div{
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
 }

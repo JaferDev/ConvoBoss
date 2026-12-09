@@ -131,7 +131,6 @@
                     <div id="PostsArea"></div>
                 </div>
                 
-
                 <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="mainRightProfile">
                     <img src="sprites/profile.png" class="Icon">
                     <p class="Subtitle">j4hussain1</p>
@@ -140,19 +139,26 @@
         </div>
 
         <div id="ProfilePage" class="Page">
-            <div class="LeftSidebar">
-                <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage')">
-                <img class="Icon" src="sprites/profile.png" title="Profile" onclick="ChangePage('ProfilePage')">
-                <img class="Icon" src="sprites/home.png" title="Home" onclick="ChangePage('MainPage')">
-                <img class="Icon" src="sprites/post.png" title="Post" onclick="ChangePage('PostPage')">
-                <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
-                <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
-                <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
-            </div>
+            <div class="ColumnContainer">
+                <div class="LeftSidebar">
+                    <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage')">
+                    <img class="Icon" src="sprites/profile.png" title="Profile" onclick="ChangePage('ProfilePage')">
+                    <img class="Icon" src="sprites/home.png" title="Home" onclick="ChangePage('MainPage')">
+                    <img class="Icon" src="sprites/post.png" title="Post" onclick="ChangePage('PostPage')">
+                    <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
+                    <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
+                    <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
+                </div>
 
-            <div id="ProfileContainer">
-                <div id="ProfileTop"></div>
-                <div id="ProfilePostsContainer"></div>
+                <div id="ProfileContainer">
+                    <div id="ProfileTop"></div>
+                    <div id="ProfilePostsContainer"></div>
+                </div>
+
+                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="profileRightProfile">
+                    <img src="sprites/profile.png" class="Icon">
+                    <p class="Subtitle">j4hussain1</p>
+                </div>
             </div>
         </div>
 
@@ -310,22 +316,10 @@
                     <p class="PageHead">SEARCH PROFILES</p>
                     <div id="SearchBar">
                         <input type="text" placeholder="Enter account name (e.g: ABCD)" id="searchInput">
-                        <img src="sprites/search.png">
+                        <img src="sprites/search.png" onclick="SearchUser()">
                     </div>
-                    <div id="SearchResults">
-                        <div class="SearchProfile">
-                            <img src="sprites/profile.png">
-                            <p class="Title">ABCD</p>
-                        </div>
-                        <div class="SearchProfile">
-                            <img src="sprites/profile.png">
-                            <p class="Title">ABCD</p>
-                        </div>
-                        <div class="SearchProfile">
-                            <img src="sprites/profile.png">
-                            <p class="Title">ABCD</p>
-                        </div>
-                    </div>
+
+                    <div id="SearchResults"></div>
                 </div>
 
                 <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="searchRightProfile">

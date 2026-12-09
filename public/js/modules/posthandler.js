@@ -20,10 +20,10 @@ function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage
     loggedInUser = GetUser(ReadSession("username"));
     let posts = ReadStorage("posts");
     if (posts === null) PromptPost();
-    
+    console.log(posts);
     if (username != "") posts = posts.filter(post => post.user == username);
     else posts = posts.filter(post => post.user != loggedInUser.username);
-
+    console.log(posts);
     if (posts.length > numPosts) posts = GetFirstN(posts, numPosts);
     posts.forEach(post => { DisplayPost(post, id, profilePage); });
 }
@@ -36,7 +36,7 @@ function DisplayPost(post, id = "PostsArea", profilePage)
 
     const htmlCode = `<div class="Post">
                         <div class="PostHeader">
-                            <img class="postPFP" src="sprites/profile.png">
+                            <img class="postPFP" src="sprites/profile.png" onclick="GoToProfile('${loggedInUser.username}')">
                             <p class="postAuthor">${user.username}</p>
                     ` + CheckIfProfile(profilePage, post) + `
                         </div>  

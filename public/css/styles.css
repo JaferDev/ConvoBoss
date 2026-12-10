@@ -141,6 +141,10 @@ p.PageHead{
     text-transform: uppercase;
 }
 
+p#WebsiteHead{
+    text-transform:none;
+}
+
 p.Title{
     font-size: 60px;
     text-align: center;

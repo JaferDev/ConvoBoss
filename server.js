@@ -1,7 +1,7 @@
 import express from 'express';
 import expressSession from 'express-session';
 import bodyParser from 'body-parser';
-import { Database } from './databasehandler';
+import { Database } from './databasehandler.js';
 
 const app = express();
 const database = new Database("ss5134_db_user", "gVBTAVFdvzgbSx8b", "ConvoBoss");
@@ -31,7 +31,8 @@ app.post(`/M01087633/users`, (request, response) => {
 app.get("M01087633/users/*", (request, response) => {
     for (let key in request.query)
     {
-        const user = database.Find("Users", {key: request.query[key]});
+        let user;
+        database.Find("Users", {key: request.query[key]}).then(x => { user = x; });
         if (user === undefined) response.send({error: "User not found"});
         else response.send({user: user});
     }
@@ -41,28 +42,33 @@ app.get("M01087633/users/*", (request, response) => {
 app.post(`/M01087633/login`, (request, response) => {
     //Input of form {username: "xyz", password: "pass_!23"}
     const userLogin = request.body;
-    const user = database.Find("Users", {username: userLogin.username});
-    if (user !== undefined)
-    {
-        if (userLogin.password == user.password) 
+    console.log(userLogin);
+    let user;
+    database.Find("Users", {username: userLogin.username}).then(x => {
+        user = x[0]; 
+        console.log(user);
+        if (user !== undefined)
         {
-            request.session.loggedInUser = user.username;
-            response.send({username: true, password: true});
+            if (userLogin.password == user.password) 
+            {
+                request.session.username = user.username;
+                response.send({username: true, password: true});
+            }
+            else response.send({username: true, password: false});
         }
-        else response.send({username: true, password: false});
-    }
-    else response.send({username: false, password: false});
+        else response.send({username: false, password: false});
+    });
 });
 
 //Checks if Logged In
-app.get(`M01087633/login`, (request, response) => {
-    if (!("loggedInUser" in request.session)) response.send({login: false});
-    else response.send({login: true, loggedInUser: request.session.loggedInUser});
+app.get(`/M01087633/login`, (request, response) => {
+    if (!("username" in request.session)) response.send({login: false});
+    else response.send({login: true, loggedInUser: request.session.username});
 });
 
 
 //Logout
-app.delete(`M01087633/login`, (request, response) => {
+app.delete(`/M01087633/login`, (request, response) => {
     request.session.destroy(err => {
         if (err) response.send({error: JSON.stringify(err)});
         else response.send({login: false});
@@ -83,7 +89,8 @@ app.post("M01087633/contents", (request, response) => {
 app.get("M01087633/contents/*", (request, response) => {
     for(let key in request.query)
     {
-        const queryPosts = database.Find("Posts", {key: request.query[key]});
+        let queryPosts;
+        database.Find("Posts", {key: request.query[key]}).then(x => { queryPosts = x; });
         response.send({posts: queryPosts});
     }
 });
@@ -91,8 +98,9 @@ app.get("M01087633/contents/*", (request, response) => {
 //Follow Other User
 app.post("M01087633/follow/*", (request, response) => {
     const path = request.path;
-    const userToFollow = database.Find("Users", {username: path.substring(17)}); //Since path starts with M01087633/follow/ which is 17 characters long
-    const loggedInUser = database.Find("Users", {username: request.session.loggedInUser});
+    let userToFollow, loggedInUser;
+    database.Find("Users", {username: path.substring(17)}).then(x => { userToFollow = x; }); //Since path starts with M01087633/follow/ which is 17 characters long
+    database.Find("Users", {username: request.session.username}).then(x => { loggedInUser = x; });
 
     database.Update("Users", {username: userToFollow.username}, {$set: {followers: userToFollow.followers.push(loggedInUser)}});
     database.Update("Users", {username: loggedInUser.username}, {$set: {following: loggedInUser.following.push(userToFollow)}} );
@@ -101,8 +109,9 @@ app.post("M01087633/follow/*", (request, response) => {
 //Unfollow a User
 app.delete("M01087633/follow/*", (request, response) => {
     const path = request.path;
-    const userToUnfollow = database.Find("Users", {username: path.substring(17)}); //Since path starts with M01087633/follow/ which is 17 characters long
-    const loggedInUser = database.Find("Users", {username: request.session.loggedInUser});
+    let userToUnfollow, loggedInUser;
+    database.Find("Users", {username: path.substring(17)}).then(x => { userToUnfollow = x; }); //Since path starts with M01087633/follow/ which is 17 characters long
+    database.Find("Users", {username: request.session.username}).then(x => { loggedInUser = x; });
 
     const newFollowers = userToUnfollow.followers.filter(username => username != loggedInUser.username);
     const newFollowing = loggedInUser.following.filter(username => username != userToUnfollow.username);
@@ -112,15 +121,18 @@ app.delete("M01087633/follow/*", (request, response) => {
 
 //Get For You Page
 app.get("M01087633/foryou", (request, response) => {
-    const forYouPosts = database.Find("Posts", {user: {$ne: request.session.loggedInUser}});
+    let forYouPosts;
+    database.Find("Posts", {user: {$ne: request.session.username}}).then(x => {forYouPosts = x});
     response.send({posts: forYouPosts});
 });
 
 //Get Following Page (feed)
 app.get("M01087633/feed", (request, response) => {
-    const loggedInUser = database.Find("Users", {username: request.session.loggedInUser});
+    let loggedInUser;
+    database.Find("Users", {username: request.session.username}).then(x => {loggedInUser = x;});
     const following = loggedInUser.following;
-    const feedPosts = database.Find("Posts", {user: {$in: following}});
+    let feedPosts;
+    database.Find("Posts", {user: {$in: following}}).then(x => { feedPosts = x });
     response.send({posts: feedPosts});
 });
 

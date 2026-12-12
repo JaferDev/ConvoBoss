@@ -26,7 +26,7 @@ class Database
         const results = await collection.find(query, options).toArray();
         await this.#client.close();
 
-        return results;
+        return await results;
     }
 
     async InsertOne(collectionName, record)
@@ -94,7 +94,6 @@ class Database
     {
         const encodedUsername = encodeURIComponent(this.username);
         const encodedPassword = encodeURIComponent(this.password);
-
         return `mongodb+srv://${encodedUsername}:${encodedPassword}@cluster0.n1kh5mg.mongodb.net/`;
     }
 

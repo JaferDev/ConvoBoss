@@ -111,8 +111,10 @@ function GetPage(pageName)
 
 function Init()
 {
-    if (IsLoggedIn()) ChangePage("MainPage");
-    else ChangePage('LoginPage');
+    IsLoggedIn().then(loggedIn => {
+        if (loggedIn) ChangePage("MainPage");
+        else ChangePage('LoginPage');
+    })
     
     AddListeners();
 }
@@ -145,17 +147,10 @@ function Login()
 {
     const username = document.getElementById("loginUsername").value;
     const password = document.getElementById("loginPassword").value;
-    if (!IsAdmin(username))
-    {
-        if (!LoginValidation(username, password)) {console.log("Not passed ?!"); return;}
-    }
-    console.log("Gotta Change");
-    ChangePage("MainPage");
-}
-
-function IsAdmin(username)
-{
-    return username == "123";
+    LoginValidation(username, password).then(isValidated => {
+        console.log(isValidated);
+        if (isValidated) ChangePage("MainPage");
+    });
 }
 
 function CreatePost()
@@ -207,13 +202,16 @@ function GoToProfile(username)
     DisplayPosts(5, username, "ProfilePostsContainer");
 }
 
-function IsLoggedIn()
+async function IsLoggedIn()
 {
-    ReadSession().then(x => {
-        console.log(x);
-        if (x === undefined) return false;
-        return true;
-    })
+    try{
+        return await ReadSession().then(x => {
+            console.log(x);
+            if (x === undefined) return false;
+            return true;
+        })
+    }
+    catch(err) {console.log("IsLoggedIn ERROR: ", err);}
 }
 
 function SearchUser()

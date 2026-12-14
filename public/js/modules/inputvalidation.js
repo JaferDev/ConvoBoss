@@ -96,10 +96,10 @@ function RegisterValidation(email, username, fullName, dob, password, confirmPas
     return true;
 }   
 
-function LoginValidation(username, password)
+async function LoginValidation(username, password)
 {
     try{
-        GetDocument("users", username, "username").then(output => {
+        return await GetDocument("users", username, "username").then(output => {
             let user;
             if (output.error) user = false;
             else user = output.users[0]; 
@@ -113,9 +113,9 @@ function LoginValidation(username, password)
 
             console.log("Starting session");
             StartSession(username);
-            return false;
+            return true;
         })  
-    }   
+    }
     catch(err) {console.log("ERROR", err);}
 }
 

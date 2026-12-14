@@ -1,4 +1,4 @@
-import { ReadStorage } from "./storagehandler.js";
+import { GetDocument } from "./storagehandler.js";
 
 function GetFirstN(posts, numPosts)
 {
@@ -14,16 +14,23 @@ function ShuffleArray(array)
     return array;
 }
 
-function GetUser(username)
+async function GetUser(username)
 {
-    const users = ReadStorage("users");
-    for(let i = 0; i < users.length; i++) if (users[i].username == username) return users[i];
+    try{
+        GetDocument("users", username, "username").then(output => {
+            console.log(output);
+            return output;
+        });
+    }
+    catch(err){console.log(err);}
 }
 
 function GetPost(postID)
 {
-    const posts = ReadStorage("posts");
-    for(let i = 0; i < posts.length; i++) if (posts[i].postID == postID) return posts[i];
+    GetDocument("contents", postID, "postID").then(posts => {
+        if (!posts) return false;
+        return posts[0];
+    })
 }
 
 export {GetFirstN, ShuffleArray, GetUser, GetPost};

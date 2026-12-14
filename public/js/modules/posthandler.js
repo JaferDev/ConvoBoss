@@ -3,7 +3,10 @@ import { ReadSession } from "./sessionhandler.js";
 import { Post } from "./data.js"
 import { GetFirstN, GetPost, GetUser } from "./algorithms.js";
 
-let loggedInUser = GetUser(ReadSession("username"));
+let loggedInUser;
+ReadSession().then(x => {
+    loggedInUser = GetUser(x);
+});
 
 function CreatePost(user, title, body, desc, datePosted, imgPath)
 {
@@ -17,45 +20,49 @@ function CreatePost(user, title, body, desc, datePosted, imgPath)
 
 function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage = false)
 {
-    loggedInUser = GetUser(ReadSession("username"));
-    let posts = ReadStorage("posts");
-    if (posts === null) PromptPost();
-    console.log(posts);
-    if (username != "") posts = posts.filter(post => post.user == username);
-    else posts = posts.filter(post => post.user != loggedInUser.username);
-    console.log(posts);
-    if (posts.length > numPosts) posts = GetFirstN(posts, numPosts);
-    posts.forEach(post => { DisplayPost(post, id, profilePage); });
+    ReadSession().then(x => {
+        loggedInUser = GetUser(x);
+        console.log(x);
+        let posts = ReadStorage("posts");
+        if (posts === null) PromptPost();
+
+        if (username != "") posts = posts.filter(post => post.user == username);
+        else posts = posts.filter(post => post.user != loggedInUser.username);
+
+        if (posts.length > numPosts) posts = GetFirstN(posts, numPosts);
+        posts.forEach(post => { DisplayPost(post, id, profilePage); });
+    });
 }
 
 function DisplayPost(post, id = "PostsArea", profilePage)
 {
-    loggedInUser = GetUser(ReadSession("username"));
-    const user = GetUser(post.user);
-    AddViewer(post);
+    loggedInUser = GetUser(ReadSession().then(x => {
+        const user = GetUser(post.user);
+        AddViewer(post);
 
-    const htmlCode = `<div class="Post">
-                        <div class="PostHeader">
-                            <img class="postPFP" src="sprites/profile.png" onclick="GoToProfile('${loggedInUser.username}')">
-                            <p class="postAuthor">${user.username}</p>
-                    ` + CheckIfProfile(profilePage, post) + `
-                        </div>  
-                        <hr>
-                        <div class="PostContent">
-                            <p class="postTitle">${post.title}</p>
-                            <img class="postImg" src="">
-                            <p class="postBody">${post.body}</p>
-                        </div>
-                        <hr>
-                        <div class="PostFooter">
-                            <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike('${post.postID}')">
-                            <p class="Caption">${post.desc}</p>
-                            <p class="postDate">${GetPostDate(post.datePosted)}d</p>
-                        </div>
-                    </div>`;
-    
-    document.getElementById(id).innerHTML += htmlCode;
-    if (!profilePage) DisplayFollowing(post);
+        const htmlCode = `<div class="Post">
+                            <div class="PostHeader">
+                                <img class="postPFP" src="sprites/profile.png" onclick="GoToProfile('${loggedInUser.username}')">
+                                <p class="postAuthor">${user.username}</p>
+                        ` + CheckIfProfile(profilePage, post) + `
+                            </div>  
+                            <hr>
+                            <div class="PostContent">
+                                <p class="postTitle">${post.title}</p>
+                                <img class="postImg" src="">
+                                <p class="postBody">${post.body}</p>
+                            </div>
+                            <hr>
+                            <div class="PostFooter">
+                                <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike('${post.postID}')">
+                                <p class="Caption">${post.desc}</p>
+                                <p class="postDate">${GetPostDate(post.datePosted)}d</p>
+                            </div>
+                        </div>`;
+        
+        document.getElementById(id).innerHTML += htmlCode;
+        if (!profilePage) DisplayFollowing(post);
+    }));
 }
 
 function CheckIfProfile(profilePage, post)

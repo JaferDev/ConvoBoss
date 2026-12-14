@@ -1,11 +1,34 @@
-function StartSession(value, key)
+//POST: /M01087633/login
+async function StartSession(value)
 {
-    sessionStorage[key] = JSON.stringify(value);
+    try
+    {
+        const response = await fetch("/M01087633/login", {
+            method: "POST",
+            headers: { "Content-type": "application/json" },
+            body: JSON.stringify({username: value})
+        });
+        if (!response.ok) return;
+
+        const responseData = await response.json();
+        if (responseData.username != true) console.log("ERROR", response);
+    }
+    catch(err){ console.log("Error" + err); }
 }
 
-function ReadSession(key)
+//GET: M01087633/login
+async function ReadSession()
 {
-    return JSON.parse(sessionStorage.getItem(key));
+    try
+    {
+        const response = await fetch("/M01087633/login");
+        if (!response.ok) return;
+
+        const responseData = await response.json();
+        if (responseData.login) {console.log("True?"); return await responseData.username;}
+        else return false;
+    }
+    catch(err) {console.log("Error" + err);}
 }
 
 export {StartSession, ReadSession};

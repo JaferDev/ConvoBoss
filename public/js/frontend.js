@@ -50,8 +50,15 @@ function ChangePage(pageName)
     });
 
     let newPage = GetPage(pageName);
-    newPage.element.style.display = "block";
-    DynamicPages(newPage);
+    
+    if (pageName in ["MainPage", "ProfilePage", "PostPage", "SearchPage", "SettingsPage"])
+    {
+        ReadSession().then(x => {
+            newPage.element.style.display = "block";
+            DynamicPages(newPage);
+        });
+    }
+    else newPage.element.style.display = "block";
 }
 
 function DynamicPages(page)
@@ -67,8 +74,11 @@ function DynamicPages(page)
             DisplayRightProfile("profileRightProfile");
             console.log("Profile Page Loaded");
             document.getElementById("ProfilePostsContainer").innerHTML = "";
-            DisplayPosts(5, ReadSession("username"), "ProfilePostsContainer", true);
-            DisplayProfile(ReadSession("username"));
+            ReadSession().then(x => {
+                console.log(x);
+                DisplayPosts(5, x, "ProfilePostsContainer", true);
+                DisplayProfile(x);
+            })
             break;
         case "PostPage":
             CheckCharCount("createPostTitle", "titleCnt", 64);
@@ -137,9 +147,9 @@ function Login()
     const password = document.getElementById("loginPassword").value;
     if (!IsAdmin(username))
     {
-        if (!LoginValidation(username, password)) return;
+        if (!LoginValidation(username, password)) {console.log("Not passed ?!"); return;}
     }
-
+    console.log("Gotta Change");
     ChangePage("MainPage");
 }
 
@@ -160,10 +170,12 @@ function CreatePost()
 
 function DisplayRightProfile(pageId)
 {
-    const username = ReadSession("username");
-    document.getElementById(pageId).innerHTML = `
-        <img src="sprites/profile.png" class="Icon">
-        <p class="Subtitle">${username}</p>`;
+    ReadSession().then(x => {
+        console.log(x);
+        document.getElementById(pageId).innerHTML = `
+            <img src="sprites/profile.png" class="Icon">
+            <p class="Subtitle">${x}</p>`;
+    });
 }
 
 function ToggleMode()
@@ -197,8 +209,11 @@ function GoToProfile(username)
 
 function IsLoggedIn()
 {
-    if (ReadSession("username") === null) return false;
-    return true;
+    ReadSession().then(x => {
+        console.log(x);
+        if (x === undefined) return false;
+        return true;
+    })
 }
 
 function SearchUser()

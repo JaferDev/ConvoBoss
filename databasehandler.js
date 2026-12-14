@@ -22,11 +22,16 @@ class Database
      */
     async Find(collectionName, query = {}, options = {})
     {
-        const collection = this.#database.collection(collectionName);
-        const results = await collection.find(query, options).toArray();
-        await this.#client.close();
+        try
+        {
+            await this.#client.connect();
+            const collection = this.#database.collection(collectionName);
+            const results = await collection.find(query, options).toArray();
+            await this.#client.close();
 
-        return await results;
+            return await results;
+        }
+        catch(err) {console.log("Error", err);}
     }
 
     async InsertOne(collectionName, record)

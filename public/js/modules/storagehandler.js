@@ -19,6 +19,19 @@ function ReadStorage(key)
     return JSON.parse(localStorage.getItem(key));
 }
 
+/**GET: /M01087633/document/?qid=idValue */
+async function GetDocument(document, idValue, id)
+{
+    try{
+        const response = await fetch(`/M01087633/${document}/q?${id}=${idValue}`);
+        if (!response.ok) return;
+
+        const responseData = await response.json();
+        return await responseData;
+    }
+    catch(err) {console.log(err);}
+}
+
 function UpdateStorage(key, keyID, value, valueID)
 {
     let values = ReadStorage(key);
@@ -45,4 +58,4 @@ function DeleteStorage(key, keyID, value, valueID)
     WriteStorage(values, key);
 }
 
-export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage };
+export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage, GetDocument };

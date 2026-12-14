@@ -1,5 +1,5 @@
 import { User } from "./data.js";
-import { AppendStorage, WriteStorage, ReadStorage, UpdateStorage } from "./storagehandler.js";
+import { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, GetDocument } from "./storagehandler.js";
 import { StartSession, ReadSession } from "./sessionhandler.js";
 import { CreatePost } from "./posthandler.js";
 import { GetUser } from "./algorithms.js";
@@ -38,19 +38,6 @@ function CheckSpecialChars(inputString)
     return specialChars.test(inputString); //Regex (regular expressions) function string.test to check if special character in string
 }
 
-function CheckUserExists(username)
-{
-    const users = ReadStorage("users");
-    if (users === null) return [false, null];
-    
-    for(let i = 0; i < users.length; i++)
-    {
-        if (users[i].username == username) return [true, users[i]];
-    }
-
-    return [false, null];
-}
-
 /**
  * 
  * @param {string} email 
@@ -72,7 +59,7 @@ function RegisterValidation(email, username, fullName, dob, password, confirmPas
     const usernameField = new Field("Username", username, { "Username cannot include special characters": !CheckSpecialChars(username), 
                                                             "Username cannot be longer than 16 characters": username.length < 17,
                                                             "Username must at least be 5 characters": username.length > 4,
-                                                            "Username exists": !CheckUserExists(username)[0]}, "username");
+                                                            "Username exists": !GetUser(username)}, "username");
     
     const fullnameField = new Field("Full Name", fullName, { "Full Name cannot include special characters": !CheckSpecialChars(fullName), 
                                                             "Full Name cannot be longer than 64 characters": fullName.length < 64,
@@ -111,18 +98,25 @@ function RegisterValidation(email, username, fullName, dob, password, confirmPas
 
 function LoginValidation(username, password)
 {
-    const user = CheckUserExists(username);
-    console.log(user);
-    const usernameField = new Field("username", username, {"Username doesn't exist. Do you want to register?" : user[0]}, "loginUsername");
-    const passwordField = new Field("password", password, {}, "loginPassword");
-    if (password !== null && user[1] !== null){ passwordField.conditions = {"Password doesn't match existing user" : user[1].password == password}; console.log(user[1].password == password);}
+    try{
+        GetDocument("users", username, "username").then(output => {
+            let user;
+            if (output.error) user = false;
+            else user = output.users[0]; 
+            console.log(user);
+            const usernameField = new Field("username", username, {"Username doesn't exist. Do you want to register?" : user == true || user.username !== undefined}, "loginUsername");
+            const passwordField = new Field("password", password, {}, "loginPassword");
+            if (password !== null && user.username !== undefined) passwordField.conditions = {"Password doesn't match existing user" : user.password == password};
+            
+            const fields = [usernameField, passwordField];
+            if (!ValidateForm(fields, "Login Successful!")) return false;
 
-    const fields = [usernameField, passwordField];
-    if (!ValidateForm(fields, "Login Successful!")) return false;
-
-    StartSession(username, "username");
-    StartSession(true, "loggedIn");
-    return true;
+            console.log("Starting session");
+            StartSession(username);
+            return false;
+        })  
+    }   
+    catch(err) {console.log("ERROR", err);}
 }
 
 function ValidateForm(fields, successMsg)
@@ -131,7 +125,7 @@ function ValidateForm(fields, successMsg)
     fields.forEach(field => {   
         if (!field.Validate()) validationPassed = false;
     });
-    console.log(validationPassed);
+
     DisplayErrors(fields, successMsg);
     return validationPassed;
 }
@@ -164,7 +158,6 @@ function DisplayErrors(fields, successMsg)
 
 function DisplaySuccess(lastField, successMsg)
 {
-    console.log("Success");
     const lastElement = document.getElementById(lastField.errorId)
     lastElement.classList.remove("Hidden");
     lastElement.classList.remove("Error");
@@ -197,9 +190,11 @@ function EnterPost(title, body, img, desc)
 
     const fields = [titleField, bodyField, imgField, descField];
     if (!ValidateForm(fields, "Post Created!")) return false;
-    console.log("Validated");
-    CreatePost(ReadSession("username"), title, body, desc, new Date, img);
-    return true;
+
+    ReadSession().then(x => {
+        CreatePost(x, title, body, desc, new Date, img);
+        return true;
+    })
 }
 
 function ChangeProfile(profilePic, email, password)
@@ -226,26 +221,28 @@ function ChangeProfile(profilePic, email, password)
     //Avoiding NULL check by Field.Validate()
     if (password === "") password = " ";
     if (email === "") email = " ";
-
-    let user = GetUser(ReadSession("username")); 
+        
+    ReadSession().then(x => {
+        const user = GetUser(x);
+        if (profilePic.value = "") 
+        {
+            ValidateForm([profilePicField], "Profile Picture Changed");
+        }
+        if (email !== " ") 
+        {
+            ValidateForm([emailField], "Email Changed");
+            user.email = email;
+            UpdateStorage("users", "username", user, user.username);
+        }
+        if (password !== " ") 
+        {
+            ValidateForm([passwordField], "Password Changed"); 
+            user.password = password;   
+            UpdateStorage("users", "username", user, user.username);
+        }
+        console.log(user);
+    })
     
-    if (profilePic.value = "") 
-    {
-        ValidateForm([profilePicField], "Profile Picture Changed");
-    }
-    if (email !== " ") 
-    {
-        ValidateForm([emailField], "Email Changed");
-        user.email = email;
-        UpdateStorage("users", "username", user, user.username);
-    }
-    if (password !== " ") 
-    {
-        ValidateForm([passwordField], "Password Changed"); 
-        user.password = password;   
-        UpdateStorage("users", "username", user, user.username);
-    }
-    console.log(user);
 }
 
 export { RegisterValidation, LoginValidation, EnterPost, ChangeProfile };

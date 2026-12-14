@@ -17,9 +17,9 @@ function ShuffleArray(array)
 async function GetUser(username)
 {
     try{
-        GetDocument("users", username, "username").then(output => {
-            console.log(output);
-            return output;
+        return await GetDocument("users", username, "username").then(output => {
+            if (output.error) return false;
+            return output.users;
         });
     }
     catch(err){console.log(err);}

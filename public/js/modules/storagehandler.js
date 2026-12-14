@@ -1,12 +1,18 @@
-function AppendStorage(value, valueContainerKey)
+/** POST: /M01087633/document*/
+async function AppendStorage(document, value)
 {
-    if (!localStorage.getItem(valueContainerKey)) localStorage[valueContainerKey] = JSON.stringify([value]);
-    else
-    {
-        let valueArray = JSON.parse(localStorage[valueContainerKey]);
-        valueArray.push(value);
-        localStorage[valueContainerKey] = JSON.stringify(valueArray);
+    try{
+        const response = await fetch(`/M01087633/${document}`, {
+            method: "POST",
+            headers: { "Content-type": "application/json" },
+            body: JSON.stringify(value)
+        });
+        if (!response.ok) return;
+        
+        const responseData = await response.json();
+        console.log(responseData);
     }
+    catch(err) {console.log("AppendStorage", err);}
 }
 
 function WriteStorage(value, key)

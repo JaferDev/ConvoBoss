@@ -139,8 +139,9 @@ function Register()
     const profilePic = document.getElementById("profilePic");
     const gender = document.getElementById("gender").value;
     
-    if (!RegisterValidation(email, username, fullName, dob, password, confirmPassword, profilePic, gender)) return;
-    ChangePage("LoginPage");
+    RegisterValidation(email, username, fullName, dob, password, confirmPassword, profilePic, gender).then(isRegistered => {
+        if (isRegistered) ChangePage("LoginPage");
+    });
 }
 
 function Login()

@@ -36,11 +36,15 @@ class Database
 
     async InsertOne(collectionName, record)
     {
-        const collection = this.#database.collection(collectionName);
-        const result = await collection.insertOne(record);
-        console.log(result);
+        try{
+            await this.#client.connect();
+            const collection = this.#database.collection(collectionName);
+            const result = await collection.insertOne(record);
+            console.log(result);
 
-        await this.#client.close();
+            await this.#client.close();
+        }
+        catch(err) {console.log("Error", err);}
     }
 
     async InsertMany(collectionName, records)

@@ -2,7 +2,6 @@ import { User } from "./data.js";
 import { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, GetDocument } from "./storagehandler.js";
 import { StartSession, ReadSession } from "./sessionhandler.js";
 import { CreatePost } from "./posthandler.js";
-import { GetUser } from "./algorithms.js";
 
 class Field
 {
@@ -34,7 +33,7 @@ class Field
 
 function CheckSpecialChars(inputString)
 {
-    let specialChars = /[`!@#$%^&*()_\-+=\[\]{};':"\\|,.<>\/?~ ]/;
+    let specialChars = /[`!@#$%^&*()_\-+=\[\]{};':"\\|,.<>\/?~]/;
     return specialChars.test(inputString); //Regex (regular expressions) function string.test to check if special character in string
 }
 
@@ -50,51 +49,58 @@ function CheckSpecialChars(inputString)
  * @param {string} gender 
  * @returns true if validated, false if invalidated
  */
-function RegisterValidation(email, username, fullName, dob, password, confirmPassword, profilePic, gender)
+async function RegisterValidation(email, username, fullName, dob, password, confirmPassword, profilePic, gender)
 {
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    const emailField = new Field("Email", email, {  "Email must be of the form (abc@xyz.com)": emailRegex.test(email),
-                                                    "Email cannot be longer than 64 characters in total": email.length < 64}, "email");
+    try{
+        return await GetDocument("users", username, "username").then(output => {
+            let user;
+            if (output.error) user = false;
+            else user = output.users[0]; 
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            const emailField = new Field("Email", email, {  "Email must be of the form (abc@xyz.com)": emailRegex.test(email),
+                                                            "Email cannot be longer than 64 characters in total": email.length < 64}, "email");
 
-    const usernameField = new Field("Username", username, { "Username cannot include special characters": !CheckSpecialChars(username), 
-                                                            "Username cannot be longer than 16 characters": username.length < 17,
-                                                            "Username must at least be 5 characters": username.length > 4,
-                                                            "Username exists": !GetUser(username)}, "username");
-    
-    const fullnameField = new Field("Full Name", fullName, { "Full Name cannot include special characters": !CheckSpecialChars(fullName), 
-                                                            "Full Name cannot be longer than 64 characters": fullName.length < 64,
-                                                            "Full Name must at least be 1 character": fullName.length > 0}, "fullName");
+            const usernameField = new Field("Username", username, { "Username cannot include special characters": !CheckSpecialChars(username), 
+                                                                    "Username cannot be longer than 16 characters": username.length < 17,
+                                                                    "Username must at least be 5 characters": username.length > 4,
+                                                                    "Username exists": !user}, "username");
+            
+            const fullnameField = new Field("Full Name", fullName, { "Full Name cannot include special characters": !CheckSpecialChars(fullName), 
+                                                                    "Full Name cannot be longer than 64 characters": fullName.length < 64,
+                                                                    "Full Name must at least be 1 character": fullName.length > 0}, "fullName");
 
+            let dateOfBirth = Date.parse(dob);
+            const CURDATE = new Date;
+            const dobField = new Field("dob", dob, {"You must be at least 5 years old": (CURDATE - dateOfBirth) / (1000 * 60 * 60 * 24 * 365) >= 5,
+                                                    "You cannot be more than 161 years old": (CURDATE - dateOfBirth) / (1000 * 60 * 60 * 24 * 365) <= 200}, "dob");
+            
+            const passwordField = new Field("Password", password, { "Password must be at least 8 characters": password.length >= 8,
+                                                                    "Password must contain at least one special character": CheckSpecialChars(password),
+                                                                    "Password must contain at least one capital letter": /[A-Z]/.test(password),
+                                                                    "Password must contain at least one small letter": /[a-z]/.test(password),
+                                                                    "Password cannot be more than 16 characters": password.length < 17,}, "password");
+            
+            const confirmPasswordField = new Field("Confirm Password", confirmPassword, { "Confirm password should have the same value as password": confirmPassword == password}, "confirmPassword");
 
-    let dateOfBirth = Date.parse(dob);
-    const CURDATE = new Date;
-    const dobField = new Field("dob", dob, {"You must be at least 5 years old": (CURDATE - dateOfBirth) / (1000 * 60 * 60 * 24 * 365) >= 5,
-                                            "You cannot be more than 161 years old": (CURDATE - dateOfBirth) / (1000 * 60 * 60 * 24 * 365) <= 200}, "dob");
-    
-    const passwordField = new Field("Password", password, { "Password must be at least 8 characters": password.length >= 8,
-                                                            "Password must contain at least one special character": CheckSpecialChars(password),
-                                                            "Password must contain at least one capital letter": /[A-Z]/.test(password),
-                                                            "Password must contain at least one small letter": /[a-z]/.test(password),
-                                                            "Password cannot be more than 16 characters": password.length < 17,}, "password");
-    
-    const confirmPasswordField = new Field("Confirm Password", confirmPassword, { "Confirm password should have the same value as password": confirmPassword == password}, "confirmPassword");
+            const profilePicField = new Field("Profile Picture", profilePic, {}, "profilePic");
+            if (profilePic.files.length != 0)
+            {
+                const pfpSize = profilePic.files[0].size; //Bytes
+                const maxFileSize = 1024*1024*10; //10MB
+                profilePicField.conditions = {"Image must be lesser than 10MB": pfpSize <= maxFileSize};
+            }
+            else profilePicField.value = "";
 
-    const profilePicField = new Field("Profile Picture", profilePic, {}, "profilePic");
-    if (profilePic.files.length != 0)
-    {
-        const pfpSize = profilePic.files[0].size; //Bytes
-        const maxFileSize = 1024*1024*10; //10MB
-        profilePicField.conditions = {"Image must be lesser than 10MB": pfpSize <= maxFileSize};
+            let fields = [emailField, usernameField, passwordField, confirmPasswordField, dobField, profilePicField, fullnameField];
+            if (!ValidateForm(fields, "Registration Successful!")) return false;
+
+            const newUser = new User(email, username, fullName, dob, password, profilePic, gender);
+            AppendStorage("users", newUser);
+            return true;
+        });
     }
-    else profilePicField.value = "";
-
-    let fields = [emailField, usernameField, passwordField, confirmPasswordField, dobField, profilePicField, fullnameField];
-    if (!ValidateForm(fields, "Registration Successful!")) return false;
-
-    const newUser = new User(email, username, fullName, dob, password, profilePic, gender);
-    AppendStorage(newUser, "users");
-    return true;
-}   
+    catch(err) {console.log("RegistrationValidator", err);}
+}  
 
 async function LoginValidation(username, password)
 {
@@ -222,25 +228,25 @@ function ChangeProfile(profilePic, email, password)
     if (password === "") password = " ";
     if (email === "") email = " ";
         
-    ReadSession().then(x => {
-        const user = GetUser(x);
-        if (profilePic.value = "") 
-        {
-            ValidateForm([profilePicField], "Profile Picture Changed");
-        }
-        if (email !== " ") 
-        {
-            ValidateForm([emailField], "Email Changed");
-            user.email = email;
-            UpdateStorage("users", "username", user, user.username);
-        }
-        if (password !== " ") 
-        {
-            ValidateForm([passwordField], "Password Changed"); 
-            user.password = password;   
-            UpdateStorage("users", "username", user, user.username);
-        }
-        console.log(user);
+    ReadSession().then(username => {
+        GetDocument("users", username, "username").then(user => {
+            if (profilePic.value = "") 
+            {
+                ValidateForm([profilePicField], "Profile Picture Changed");
+            }
+            if (email !== " ") 
+            {
+                ValidateForm([emailField], "Email Changed");
+                user.email = email;
+                UpdateStorage("users", "username", user, user.username);
+            }
+            if (password !== " ") 
+            {
+                ValidateForm([passwordField], "Password Changed"); 
+                user.password = password;   
+                UpdateStorage("users", "username", user, user.username);
+            }
+        })
     })
     
 }

@@ -64,4 +64,17 @@ function DeleteStorage(key, keyID, value, valueID)
     WriteStorage(values, key);
 }
 
-export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage, GetDocument };
+async function AJAXCreatePost(newPost)
+{
+    try{
+        const response = await fetch("/M01087633/contents", {
+            method: "POST",
+            headers: { "Content-type": "application/json" },
+            body: JSON.stringify(newPost)
+        });
+        if (!response.ok) return;
+    }
+    catch(err) {console.log("Create Post", err);}
+}
+
+export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage, GetDocument, AJAXCreatePost };

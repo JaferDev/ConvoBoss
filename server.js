@@ -45,6 +45,7 @@ app.post(`/M01087633/login`, (request, response) => {
     const userLogin = request.body;
     let user;
     database.Find("Users", {username: userLogin.username}).then(x => {
+        console.log("LOGIN: ", x[0]);
         user = x[0]; 
         if (user !== undefined)
         {

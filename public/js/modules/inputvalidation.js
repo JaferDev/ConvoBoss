@@ -118,8 +118,7 @@ async function LoginValidation(username, password)
             if (!ValidateForm(fields, "Login Successful!")) return false;
 
             console.log("Starting session");
-            StartSession(username);
-            return true;
+            return StartSession(username).then(x => {return true;});
         })  
     }
     catch(err) {console.log("ERROR", err);}
@@ -171,7 +170,7 @@ function DisplaySuccess(lastField, successMsg)
     lastElement.innerHTML = successMsg;
 }
 
-function EnterPost(title, body, img, desc)
+async function EnterPost(title, body, img, desc)
 {
     const titleField = new Field("title", title, {  "Title must be at least 8 characters": title.length > 7,
                                                     "Title cannot be greater than 64 characters": title.length < 65}
@@ -197,10 +196,9 @@ function EnterPost(title, body, img, desc)
     const fields = [titleField, bodyField, imgField, descField];
     if (!ValidateForm(fields, "Post Created!")) return false;
 
-    ReadSession().then(x => {
-        CreatePost(x, title, body, desc, new Date, img);
-        return true;
-    })
+    return await ReadSession().then(x => {
+        return CreatePost(x, title, body, desc, new Date, img);
+    });
 }
 
 function ChangeProfile(profilePic, email, password)

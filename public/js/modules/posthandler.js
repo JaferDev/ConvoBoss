@@ -1,4 +1,4 @@
-import { ReadStorage, AppendStorage, UpdateStorage, DeleteStorage, WriteStorage } from "./storagehandler.js";
+import { ReadStorage, UpdateStorage, DeleteStorage, WriteStorage, AJAXCreatePost } from "./storagehandler.js";
 import { ReadSession } from "./sessionhandler.js";
 import { Post } from "./data.js"
 import { GetFirstN, GetPost, GetUser } from "./algorithms.js";
@@ -8,14 +8,13 @@ ReadSession().then(x => {
     loggedInUser = GetUser(x);
 });
 
-function CreatePost(user, title, body, desc, datePosted, imgPath)
+async function CreatePost(user, title, body, desc, datePosted, imgPath)
 {
-    const newPost = new Post(user, title, body, desc, datePosted); //Add imgPath
-    let userObj = GetUser(user);
-    userObj.posts.push(newPost.postID);
-
-    AppendStorage(newPost, "posts");
-    UpdateStorage("users", "username", userObj, user);
+    try{
+        const newPost = new Post(user, title, body, desc, datePosted); //Add imgPath
+        return await AJAXCreatePost(newPost);
+    }
+    catch(err){console.log("CreatePost", err);}
 }
 
 function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage = false)

@@ -24,11 +24,8 @@ class Database
     {
         try
         {
-            await this.#client.connect();
             const collection = this.#database.collection(collectionName);
             const results = await collection.find(query, options).toArray();
-            await this.#client.close();
-
             return await results;
         }
         catch(err) {console.log("Error", err);}
@@ -37,12 +34,9 @@ class Database
     async InsertOne(collectionName, record)
     {
         try{
-            await this.#client.connect();
             const collection = this.#database.collection(collectionName);
             const result = await collection.insertOne(record);
             console.log(result);
-
-            await this.#client.close();
         }
         catch(err) {console.log("Error", err);}
     }
@@ -52,8 +46,6 @@ class Database
         const collection = this.#database.collection(collectionName);
         const result = await collection.insertMany(records);
         console.log(result);
-
-        await this.#client.close();
     }
 
     /**
@@ -73,8 +65,6 @@ class Database
         }
 
         catch(err) {console.log(`Failed ${err}`);}
-
-        await this.#client.close();
     }
 
     /**
@@ -89,14 +79,12 @@ class Database
         const collection = this.#database.collection(collectionName);
         const result = await collection.updateOne(searchQuery, changeQuery);
         console.log(result);
-        await this.#client.close();
     }
 
     async DeleteOne(collectionName, searchQuery)
     {
         const collection = this.#database.collection(collectionName);
         await collection.deleteOne(searchQuery);
-        await this.#client.close();
     }
 
     #CreateConnectionURI()

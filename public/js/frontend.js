@@ -51,7 +51,7 @@ function ChangePage(pageName)
 
     let newPage = GetPage(pageName);
     
-    if (pageName in ["MainPage", "ProfilePage", "PostPage", "SearchPage", "SettingsPage"])
+    if (["MainPage", "ProfilePage", "PostPage", "SearchPage", "SettingsPage"].includes(pageName))
     {
         ReadSession().then(x => {
             newPage.element.style.display = "block";
@@ -68,6 +68,7 @@ function DynamicPages(page)
         case "MainPage":
             document.getElementById("PostsArea").innerHTML = "";
             DisplayPosts(5);
+            console.log("Gonna Display");
             DisplayRightProfile("mainRightProfile");
             break;
         case "ProfilePage":
@@ -112,6 +113,7 @@ function GetPage(pageName)
 function Init()
 {
     IsLoggedIn().then(loggedIn => {
+        console.log(loggedIn);
         if (loggedIn) ChangePage("MainPage");
         else ChangePage('LoginPage');
     })
@@ -148,6 +150,7 @@ function Login()
 {
     const username = document.getElementById("loginUsername").value;
     const password = document.getElementById("loginPassword").value;
+
     LoginValidation(username, password).then(isValidated => {
         console.log(isValidated);
         if (isValidated) ChangePage("MainPage");
@@ -161,11 +164,12 @@ function CreatePost()
     const img = document.getElementById("createPostImg");
     const desc = document.getElementById("createPostDesc").value;
 
-    EnterPost(title, body, img, desc)
+    EnterPost(title, body, img, desc);
 }
 
 function DisplayRightProfile(pageId)
 {
+    console.log("In function");
     ReadSession().then(x => {
         console.log(x);
         document.getElementById(pageId).innerHTML = `
@@ -207,9 +211,7 @@ async function IsLoggedIn()
 {
     try{
         return await ReadSession().then(x => {
-            console.log(x);
-            if (x === undefined) return false;
-            return true;
+            return x;
         })
     }
     catch(err) {console.log("IsLoggedIn ERROR: ", err);}

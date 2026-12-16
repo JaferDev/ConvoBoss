@@ -25,7 +25,7 @@ function ReadStorage(key)
     return JSON.parse(localStorage.getItem(key));
 }
 
-/**GET: /M01087633/document/?qid=idValue */
+/**GET: /M01087633/document/q?id=idValue */
 async function GetDocument(document, idValue, id)
 {
     try{
@@ -64,17 +64,48 @@ function DeleteStorage(key, keyID, value, valueID)
     WriteStorage(values, key);
 }
 
-async function AJAXCreatePost(newPost)
+async function GetWebService(path, key)
 {
     try{
-        const response = await fetch("/M01087633/contents", {
-            method: "POST",
-            headers: { "Content-type": "application/json" },
-            body: JSON.stringify(newPost)
-        });
-        if (!response.ok) return;
+        const response = await fetch(`/M01087633/${path}`);
+        if (!response.ok) return false;
+
+        const responseData = await response.json();
+        return await responseData[key];
     }
-    catch(err) {console.log("Create Post", err);}
+    catch(err){console.log(path, err);}
 }
 
-export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage, GetDocument, AJAXCreatePost };
+async function PostWebService(path, value, key)
+{
+    try{
+        const response = await fetch(`/M01087633/${path}`, {
+            method: "POST",
+            headers: { "Content-type": "application/json" },
+            body: JSON.stringify(value)
+        });
+        
+        if (!response.ok) return;
+        const responseData = await response.json();
+        return responseData[key];
+    }
+    catch(err) {console.log(err);}
+}
+
+async function DeleteWebService(path, value, key)
+{
+    try{
+        const response = await fetch(`/M01087633/${path}`, {
+            method: "DELETE",
+            headers: { "Content-type": "application/json" },
+            body: JSON.stringify(value)
+        });
+
+        if (!response.ok) return;
+        const responseData = await response.json();
+        return responseData[key];
+    }
+    catch(err) {console.log(err);}
+}
+
+export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage, GetDocument, PostWebService, GetWebService, DeleteWebService };

@@ -75,10 +75,13 @@ class Database
      */
     async Update(collectionName, searchQuery, changeQuery)
     {
-        changeQuery = JSON.parse(changeQuery);
-        const collection = this.#database.collection(collectionName);
-        const result = await collection.updateOne(searchQuery, changeQuery);
-        console.log(result);
+        try{
+            console.log(searchQuery, changeQuery);
+            const collection = this.#database.collection(collectionName);
+            const result = await collection.updateOne(searchQuery, changeQuery);
+            console.log(result);
+        }
+        catch(err){console.log("UPDATE: ", err);}
     }
 
     async DeleteOne(collectionName, searchQuery)

@@ -1,67 +1,81 @@
-import { ReadStorage, UpdateStorage, DeleteStorage, WriteStorage, AJAXCreatePost } from "./storagehandler.js";
+import { ReadStorage, UpdateStorage, DeleteStorage, WriteStorage, GetDocument, GetWebService, PostWebService, DeleteWebService } from "./storagehandler.js";
 import { ReadSession } from "./sessionhandler.js";
 import { Post } from "./data.js"
 import { GetFirstN, GetPost, GetUser } from "./algorithms.js";
 
 let loggedInUser;
-ReadSession().then(x => {
-    loggedInUser = GetUser(x);
-});
 
 async function CreatePost(user, title, body, desc, datePosted, imgPath)
 {
     try{
         const newPost = new Post(user, title, body, desc, datePosted); //Add imgPath
-        return await AJAXCreatePost(newPost);
+        return await PostWebService("contents", newPost, "output");
     }
     catch(err){console.log("CreatePost", err);}
 }
 
-function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage = false)
+function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage = false, feedType = "ForYou")
 {
-    ReadSession().then(x => {
-        loggedInUser = GetUser(x);
-        console.log(x);
-        let posts = ReadStorage("posts");
-        if (posts === null) PromptPost();
-
-        if (username != "") posts = posts.filter(post => post.user == username);
-        else posts = posts.filter(post => post.user != loggedInUser.username);
-
-        if (posts.length > numPosts) posts = GetFirstN(posts, numPosts);
-        posts.forEach(post => { DisplayPost(post, id, profilePage); });
+    ReadSession().then(loggedInUser => {
+        GetPosts(feedType, username).then(posts => {
+            console.log(posts);
+        
+            if (posts.length > numPosts) posts = GetFirstN(posts, numPosts);
+            posts.forEach(post => { DisplayPost(post, id, profilePage); });
+        });   
     });
+}
+
+async function GetPosts(feedType, username)
+{
+    try{
+        switch (feedType)
+        {
+            case "ForYou":
+                return await GetWebService("foryou", "posts");
+            case "Profile":
+                return await GetDocument("contents", username, "username");
+            case "Following":
+                return await GetWebService("feed", "posts")
+            default:
+                return;
+        }
+    }
+    catch(err){console.log(err);}
 }
 
 function DisplayPost(post, id = "PostsArea", profilePage)
 {
-    loggedInUser = GetUser(ReadSession().then(x => {
-        const user = GetUser(post.user);
-        AddViewer(post);
-
-        const htmlCode = `<div class="Post">
-                            <div class="PostHeader">
-                                <img class="postPFP" src="sprites/profile.png" onclick="GoToProfile('${loggedInUser.username}')">
-                                <p class="postAuthor">${user.username}</p>
-                        ` + CheckIfProfile(profilePage, post) + `
-                            </div>  
-                            <hr>
-                            <div class="PostContent">
-                                <p class="postTitle">${post.title}</p>
-                                <img class="postImg" src="">
-                                <p class="postBody">${post.body}</p>
-                            </div>
-                            <hr>
-                            <div class="PostFooter">
-                                <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike('${post.postID}')">
-                                <p class="Caption">${post.desc}</p>
-                                <p class="postDate">${GetPostDate(post.datePosted)}d</p>
-                            </div>
-                        </div>`;
-        
-        document.getElementById(id).innerHTML += htmlCode;
-        if (!profilePage) DisplayFollowing(post);
-    }));
+    ReadSession().then(username => {
+        GetDocument("users", username, "username").then(user => {
+            if (user.error) return;
+            else loggedInUser = user.users[0];
+            AddViewer(post);
+            console.log(user);
+            const htmlCode = `<div class="Post">
+                                <div class="PostHeader">
+                                    <img class="postPFP" src="sprites/profile.png" onclick="GoToProfile('${post.user}')">
+                                    <p class="postAuthor">${post.user}</p>
+                            ` + CheckIfProfile(profilePage, post) + `
+                                </div>  
+                                <hr>
+                                <div class="PostContent">
+                                    <p class="postTitle">${post.title}</p>
+                                    <img class="postImg" src="">
+                                    <p class="postBody">${post.body}</p>
+                                </div>
+                                <hr>
+                                <div class="PostFooter">
+                                    <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike('${post.postID}')">
+                                    <p class="Caption">${post.desc}</p>
+                                    <p class="postDate">${GetPostDate(post.datePosted)}d</p>
+                                </div>
+                            </div>`;
+            
+            document.getElementById(id).innerHTML += htmlCode;
+            if (!profilePage) DisplayFollowing(post);
+        })
+    });
 }
 
 function CheckIfProfile(profilePage, post)
@@ -72,7 +86,8 @@ function CheckIfProfile(profilePage, post)
 
 function AddViewer(post)
 {
-    if (post.views.includes(loggedInUser)) return;
+    console.log(post);
+    if (post.views.includes(loggedInUser.username)) return;
 
     post.views.push(loggedInUser.username);
     UpdateStorage("posts", "postID", post, post.postID);
@@ -84,38 +99,33 @@ function GetPostDate(date)
     return Math.floor((Date.now() - date) / (1000 * 60 * 60 * 24));
 }
 
-function ClickLike(postID)
+function ClickLike(likedPostID)
 {
-    const post = GetPost(postID);
-    if (post.likes.includes(loggedInUser.username)) UnlikePost(post);
-    else LikePost(post);
-
-    UpdateStorage("posts", "postID", post, post.postID);
-}
-
-function LikePost(post)
-{
-    post.likes.push(loggedInUser.username);
-    document.getElementById(`postLike${post.postID}`).src = "sprites/heartfilled.png"
-}
-
-function UnlikePost(post)
-{
-    post.likes = post.likes.filter(user => user != loggedInUser.username);
-    document.getElementById(`postLike${post.postID}`).src = "sprites/heartunfilled.png"
+    GetDocument("contents", likedPostID, "postID").then(post => {
+        PostWebService("like", {id: likedPostID}).then(liked => {
+            if (liked) document.getElementById(`postLike${likedPostID}`).src = "sprites/heartfilled.png";
+            else document.getElementById(`postLike${likedPostID}`).src = "sprites/heartunfilled.png";
+        });
+    });
 }
 
 function ClickFollow(postID)
 {
-    const post = GetPost(postID);
-    const postUser = GetUser(post.user);
-    if (postUser.followers.includes(loggedInUser.username) || loggedInUser.following.includes(postUser.username)) UnfollowUser(postUser);
-    else FollowUser(postUser);
+    let isFollow = false;
+    GetDocument("contents", postID, "postID").then(posts => {
+        const post = posts.contents[0];
+        console.log(post)
+        GetDocument("users", post.user, "username").then(postUsers => {
+            const postUser = postUsers.users[0];
+            console.log(postUser);
+            console.log(loggedInUser);
+            if (postUser.followers.includes(loggedInUser.username) || loggedInUser.following.includes(postUser.username)) 
+                DeleteWebService("follow", {user: loggedInUser.username, postUserObj: postUser})
+            else { PostWebService("follow", {user: loggedInUser.username, postUserObj: postUser}); isFollow = true}
 
-    UpdateStorage("users", "username", postUser, postUser.username);
-    UpdateStorage("users", "username", loggedInUser, loggedInUser.username);
-
-    DisplayFollowing(post);    
+            DisplayFollowing(post, isFollow);  
+        });       
+    });
 }
 
 function Filter(object, objKey, value)
@@ -152,22 +162,11 @@ function ClickDelete(postID)
     WriteStorage(posts, "posts");
 }
 
-function FollowUser(user)
-{
-    loggedInUser.following.push(user.username);
-    user.followers.push(loggedInUser.username);   
-}
-
-function UnfollowUser(user)
-{
-    loggedInUser.following = loggedInUser.following.filter(username => username != user.username);
-    user.followers = user.followers.filter(username => username != loggedInUser.username);
-}
-
-function DisplayFollowing(post)
+function DisplayFollowing(post, isFollow)
 {
     const followBtn = document.getElementById(`followBtn${post.postID}`);
-    if (GetUser(post.user).followers.includes(loggedInUser.username)) followBtn.src = "sprites/unfollowBtn.png"
+
+    if (isFollow) followBtn.src = "sprites/unfollowBtn.png"
     else followBtn.src = "sprites/followBtn.png"
 }
 

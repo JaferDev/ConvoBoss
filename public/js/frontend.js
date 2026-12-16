@@ -77,7 +77,7 @@ function DynamicPages(page)
             document.getElementById("ProfilePostsContainer").innerHTML = "";
             ReadSession().then(x => {
                 console.log(x);
-                DisplayPosts(5, x, "ProfilePostsContainer", true);
+                DisplayPosts(5, x, "ProfilePostsContainer", true, "Profile");
                 DisplayProfile(x);
             })
             break;

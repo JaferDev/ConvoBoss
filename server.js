@@ -41,16 +41,13 @@ app.get("/M01087633/users/*", (request, response) => {
 //Validates user by checking if username exists in Users Collection and checks is password input is equal to user's password
 app.post(`/M01087633/login`, (request, response) => {
     //Input of form {username: "xyz"}
-    console.log("POSTING");
     const userLogin = request.body;
     let user;
     database.Find("Users", {username: userLogin.username}).then(x => {
-        console.log("LOGIN: ", x[0]);
         user = x[0]; 
         if (user !== undefined)
         {
             request.session.username = user.username;
-            console.log("Request session",request.session);
             response.send({username: true});
         }
         else response.send({username: false});
@@ -59,9 +56,7 @@ app.post(`/M01087633/login`, (request, response) => {
 
 //Checks if Logged In
 app.get(`/M01087633/login`, (request, response) => {
-    console.log("GETTING");
-    console.log("SESSION: ", request.session);
-    if (!("username" in request.session)) {console.log("False?"); response.send({login: false});}
+    if (!("username" in request.session)) response.send({login: false});
     else response.send({login: true, username: request.session.username});
 });
 
@@ -78,9 +73,16 @@ app.delete(`/M01087633/login`, (request, response) => {
 //Create Post
 app.post("/M01087633/contents", (request, response) => {
     const newPost = request.body;
-    database.InsertOne("Posts", newPost);
-    database.Update("Posts", {username: newPost.user}, `{$set: {posts: ${posts.push(newPost.postId)}}`);
-    response.send({output: "Successfuly added"});
+    database.Find("Posts").then(posts => {
+        newPost.postID = 10000 + posts.length;
+        database.InsertOne("Posts", newPost);
+        console.log("Inserted");
+        console.log(newPost.postID);
+        database.Update("Posts", {username: newPost.user}, {$push: {posts: newPost.postID}});
+        console.log("Updated"); 
+        response.send({output: "Successfuly added"});
+    });
+    
 });
 
 //Search Posts using Tags
@@ -94,35 +96,66 @@ app.get("/M01087633/contents/*", (request, response) => {
     }
 });
 
-//Follow Other User
-app.post("/M01087633/follow/*", (request, response) => {
-    const path = request.path;
-    let userToFollow, loggedInUser;
-    database.Find("Users", {username: path.substring(17)}).then(x => { userToFollow = x; }); //Since path starts with M01087633/follow/ which is 17 characters long
-    database.Find("Users", {username: request.session.username}).then(x => { loggedInUser = x; });
+app.delete("/M01087633/contents", (request, response) =>{
 
-    database.Update("Users", {username: userToFollow.username}, {$set: {followers: userToFollow.followers.push(loggedInUser)}});
-    database.Update("Users", {username: loggedInUser.username}, {$set: {following: loggedInUser.following.push(userToFollow)}} );
+});
+
+//Follow Other User
+app.post("/M01087633/follow", (request, response) => {
+    //body = {user: loggedInUser, postUsername: username}
+    const body = request.body;
+    const loggedInUser = body.user;
+    const postUser = body.postUserObj;
+    
+    const newFollowing = loggedInUser.following.push(postUser.username);
+    const newFollowers = postUser.followers.push(loggedInUser.username);
+
+    database.Update("Users", {username: loggedInUser.username}, {$set: {following: newFollowing}});
+    database.Update("Users", {username: postUser.username}, {$set: {followers: newFollowers}});
+
+    response.send({output: "Followed User"});
 });
 
 //Unfollow a User
-app.delete("/M01087633/follow/*", (request, response) => {
-    const path = request.path;
-    let userToUnfollow, loggedInUser;
-    database.Find("Users", {username: path.substring(17)}).then(x => { userToUnfollow = x; }); //Since path starts with M01087633/follow/ which is 17 characters long
-    database.Find("Users", {username: request.session.username}).then(x => { loggedInUser = x; });
+app.delete("/M01087633/follow", (request, response) => {
+    //body = {user: loggedInUser, postUsername: username}
+    const body = request.body;
+    const loggedInUser = body.user;
+    const postUser = body.postUserObj;
 
-    const newFollowers = userToUnfollow.followers.filter(username => username != loggedInUser.username);
-    const newFollowing = loggedInUser.following.filter(username => username != userToUnfollow.username);
-    database.Update("Users", {username: userToUnfollow.username}, `{$set: {followers: {${newFollowers} }}`);
-    database.Update("Users", {username: loggedInUser.username}, `{$set: {following: {${newFollowing} }}`);
+    const newFollowing = loggedInUser.following.filter(user != postUser.username);
+    const newFollowers = postUser.followers.filter(user != loggedInUser.username);
+
+    database.Update("Users", {username: loggedInUser.username}, {$set: {following: newFollowing}});
+    database.Update("Users", {username: postUser.username}, {$set: {followers: newFollowers}});
+    
+    response.send({output: "Unfollowed User"});
 });
+
+// Like or unlike post (/M01087633/like)
+app.post("/M01087633/like", (request, response) => {
+    const likedPostID = request.body.id;
+    database.Find("Posts", {postID: likedPostID}).then(posts => {
+        const post = posts[0];
+        console.log("Post: ",post);
+        if (post.likes.includes(request.session.username)) {
+            response.send({liked: false})
+            post.likes = post.likes.filter(username => username != request.session.username);
+        }
+        else {
+            response.send({liked: true})
+            post.likes.push(request.session.username);
+        }
+        database.Update("Posts", {postID: likedPostID}, {$set: {likes: post.likes}});
+    });
+})
 
 //Get For You Page
 app.get("/M01087633/foryou", (request, response) => {
     let forYouPosts;
-    database.Find("Posts", {user: {$ne: request.session.username}}).then(x => {forYouPosts = x});
-    response.send({posts: forYouPosts});
+    database.Find("Posts", {user: {$ne: request.session.username}}).then(forYouPosts => {
+         response.send({posts: forYouPosts});
+    });
 });
 
 //Get Following Page (feed)

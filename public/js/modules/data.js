@@ -1,4 +1,4 @@
-import { ReadStorage } from "./storagehandler.js";
+import { GetWebService } from "./storagehandler.js";
 
 class User
 {
@@ -29,14 +29,7 @@ class Post
         this.datePosted = datePosted;
         this.likes = [];
         this.views = [];
-        this.postID = this.__GetPostID();
-    }
-
-    __GetPostID()
-    {
-        const posts = ReadStorage("posts");
-        if (posts === null) return "1000" + "0";
-        return "1000" + ReadStorage("posts").length;
+        this.postID;
     }
 }
 

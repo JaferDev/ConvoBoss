@@ -136,6 +136,7 @@ app.delete("/M01087633/follow", (request, response) => {
 app.post("/M01087633/like", (request, response) => {
     const likedPostID = request.body.id;
     database.Find("Posts", {postID: likedPostID}).then(posts => {
+        console.log(likedPostID);
         const post = posts[0];
         console.log("Post: ",post);
         if (post.likes.includes(request.session.username)) {

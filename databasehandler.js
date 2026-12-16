@@ -24,6 +24,7 @@ class Database
     {
         try
         {
+            console.log("Query", query);
             const collection = this.#database.collection(collectionName);
             const results = await collection.find(query, options).toArray();
             return await results;

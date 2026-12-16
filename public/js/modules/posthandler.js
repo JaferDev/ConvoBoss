@@ -46,10 +46,11 @@ async function GetPosts(feedType, username)
 
 function DisplayPost(post, id = "PostsArea", profilePage)
 {
-    ReadSession().then(username => {
-        GetDocument("users", username, "username").then(user => {
+    ReadSession().then(loggedInUsername => {
+        GetDocument("users", loggedInUsername, "username").then(user => {
             if (user.error) return;
             else loggedInUser = user.users[0];
+            
             AddViewer(post);
             console.log(user);
             const htmlCode = `<div class="Post">
@@ -66,7 +67,7 @@ function DisplayPost(post, id = "PostsArea", profilePage)
                                 </div>
                                 <hr>
                                 <div class="PostFooter">
-                                    <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike('${post.postID}')">
+                                    <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike(${post.postID})">
                                     <p class="Caption">${post.desc}</p>
                                     <p class="postDate">${GetPostDate(post.datePosted)}d</p>
                                 </div>
@@ -80,8 +81,8 @@ function DisplayPost(post, id = "PostsArea", profilePage)
 
 function CheckIfProfile(profilePage, post)
 {
-    if (!profilePage) return ` <img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow('${post.postID}')">`;
-    return ` <img id="deleteBtn${post.postID}" class="deleteBtn" src="sprites/delete.png" onclick="ClickDelete('${post.postID}')">`;
+    if (!profilePage) return ` <img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow(${post.postID})">`;
+    return ` <img id="deleteBtn${post.postID}" class="deleteBtn" src="sprites/delete.png" onclick="ClickDelete(${post.postID})">`;
 }
 
 function AddViewer(post)
@@ -102,7 +103,7 @@ function GetPostDate(date)
 function ClickLike(likedPostID)
 {
     GetDocument("contents", likedPostID, "postID").then(post => {
-        PostWebService("like", {id: likedPostID}).then(liked => {
+        PostWebService("like", {id: likedPostID}, "liked").then(liked => {
             if (liked) document.getElementById(`postLike${likedPostID}`).src = "sprites/heartfilled.png";
             else document.getElementById(`postLike${likedPostID}`).src = "sprites/heartunfilled.png";
         });

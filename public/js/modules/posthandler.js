@@ -75,14 +75,15 @@ function DisplayPost(post, id = "PostsArea", profilePage)
             
             document.getElementById(id).innerHTML += htmlCode;
             if (!profilePage) DisplayFollowing(post);
+            DisplayLike(post);
         })
     });
 }
 
 function CheckIfProfile(profilePage, post)
 {
-    if (!profilePage) return ` <img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow(${post.postID})">`;
-    return ` <img id="deleteBtn${post.postID}" class="deleteBtn" src="sprites/delete.png" onclick="ClickDelete(${post.postID})">`;
+    if (!profilePage) return `<img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow(${post.postID})">`;
+    return `<img id="deleteBtn${post.postID}" class="deleteBtn" src="sprites/delete.png" onclick="ClickDelete(${post.postID})">`;
 }
 
 function AddViewer(post)
@@ -115,14 +116,11 @@ function ClickFollow(postID)
     let isFollow = false;
     GetDocument("contents", postID, "postID").then(posts => {
         const post = posts.contents[0];
-        console.log(post)
         GetDocument("users", post.user, "username").then(postUsers => {
             const postUser = postUsers.users[0];
-            console.log(postUser);
-            console.log(loggedInUser);
             if (postUser.followers.includes(loggedInUser.username) || loggedInUser.following.includes(postUser.username)) 
-                DeleteWebService("follow", {user: loggedInUser.username, postUserObj: postUser})
-            else { PostWebService("follow", {user: loggedInUser.username, postUserObj: postUser}); isFollow = true}
+                DeleteWebService("follow", {user: loggedInUser, postUserObj: postUser})
+            else { PostWebService("follow", {user: loggedInUser, postUserObj: postUser}); isFollow = true}
 
             DisplayFollowing(post, isFollow);  
         });       
@@ -169,6 +167,13 @@ function DisplayFollowing(post, isFollow)
 
     if (isFollow) followBtn.src = "sprites/unfollowBtn.png"
     else followBtn.src = "sprites/followBtn.png"
+}
+
+function DisplayLike(post)
+{
+    const likeBtn = document.getElementById(`postLike${post.postID}`);
+    if (post.likes.includes(loggedInUser.username)) likeBtn.src = "sprites/heartfilled.png";
+    else likeBtn.src = "sprites/heartunfilled.png";
 }
 
 function CheckCharCount(inputId, countId, maxLen)

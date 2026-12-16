@@ -89,7 +89,9 @@ app.post("/M01087633/contents", (request, response) => {
 app.get("/M01087633/contents/*", (request, response) => {
     for(let key in request.query)
     {
-        database.Find("Posts", request.query).then(queryPosts => {
+        console.log({postID: Number(request.query.postID)});
+        database.Find("Posts", {postID: Number(request.query.postID)}).then(queryPosts => {
+            console.log(queryPosts);
             if (queryPosts === undefined) response.send({error: true});
             else response.send({contents: queryPosts, error: false}); 
         });
@@ -104,14 +106,15 @@ app.delete("/M01087633/contents", (request, response) =>{
 app.post("/M01087633/follow", (request, response) => {
     //body = {user: loggedInUser, postUsername: username}
     const body = request.body;
+    console.log(body);
     const loggedInUser = body.user;
     const postUser = body.postUserObj;
-    
-    const newFollowing = loggedInUser.following.push(postUser.username);
-    const newFollowers = postUser.followers.push(loggedInUser.username);
 
-    database.Update("Users", {username: loggedInUser.username}, {$set: {following: newFollowing}});
-    database.Update("Users", {username: postUser.username}, {$set: {followers: newFollowers}});
+    loggedInUser.following.push(postUser.username);
+    postUser.followers.push(loggedInUser.username);
+    console.log(loggedInUser, postUser);
+    database.Update("Users", {username: loggedInUser.username}, {$set: {following: loggedInUser.following}});
+    database.Update("Users", {username: postUser.username}, {$set: {followers: postUser.followers}});
 
     response.send({output: "Followed User"});
 });
@@ -120,12 +123,13 @@ app.post("/M01087633/follow", (request, response) => {
 app.delete("/M01087633/follow", (request, response) => {
     //body = {user: loggedInUser, postUsername: username}
     const body = request.body;
+    console.log(body);
     const loggedInUser = body.user;
     const postUser = body.postUserObj;
 
-    const newFollowing = loggedInUser.following.filter(user != postUser.username);
-    const newFollowers = postUser.followers.filter(user != loggedInUser.username);
-
+    const newFollowing = loggedInUser.following.filter(user => user != postUser.username);
+    const newFollowers = postUser.followers.filter(user => user != loggedInUser.username);
+    console.log(newFollowers, newFollowing);
     database.Update("Users", {username: loggedInUser.username}, {$set: {following: newFollowing}});
     database.Update("Users", {username: postUser.username}, {$set: {followers: newFollowers}});
     
@@ -150,6 +154,18 @@ app.post("/M01087633/like", (request, response) => {
         database.Update("Posts", {postID: likedPostID}, {$set: {likes: post.likes}});
     });
 })
+
+///To get if post is liked: M01087633/like/q?postID=10001
+app.get("/M01087633/like/*", (request, response) => {
+    for (let key in request.query)
+    {
+        database.Find("Posts", request.query).then(post => {
+            if (post.likes.includes(request.session.username))  
+                response.send({liked: true});
+            else response.send({liked: false});
+        });
+    }
+});
 
 //Get For You Page
 app.get("/M01087633/foryou", (request, response) => {

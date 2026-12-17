@@ -876,7 +876,7 @@ div.SearchGame{
     display: flex;
     flex-direction: row;
     gap: 5px;
-    height: 80px;
+    height: 100px;
     background-color: var(--background);
     border-radius: 5px;
     cursor: pointer;
@@ -896,14 +896,14 @@ div.SearchGame:hover{
 div.SearchGame img{
     width: 70px;
     height: 70px;
-    margin-top: 5px;
+    margin-top: 15px;
     margin-left: 10px;
     margin-right: 5px;
 }
 
 div.SearchGame p{
     margin: 0;
-    margin-top: 15px;
+    margin-top: 5px;
 }
 
 div.SearchGame p.Caption{
@@ -920,4 +920,5 @@ div.SearchGame div{
     display: flex;
     flex-direction: column;
     gap: 0;
+    margin-top: 15px;
 }

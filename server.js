@@ -1,14 +1,16 @@
 import express from 'express';
 import expressSession from 'express-session';
 import bodyParser from 'body-parser';
+import fileUpload from 'express-fileupload';
+import { v4 } from 'uuid';
 import { Database } from './databasehandler.js';
 
 const app = express();
 const database = new Database("ss5134_db_user", "gVBTAVFdvzgbSx8b", "ConvoBoss");
 
-app.use(express.static("public"));
-app.use(bodyParser.json());
-
+app.use(express.static("public")); //Display static page
+app.use(bodyParser.json()); //Get JSON data from public js files in POST
+app.use(fileUpload()); //Upload files into /public/uploads
 app.use(
     expressSession({
         secret: "123",
@@ -16,7 +18,7 @@ app.use(
         resave: false,
         saveUninitialized: true
     })
-);
+); //Express session
 
 //Data received will be verified so no need for extra verification of null values or mismatched data types
 
@@ -207,6 +209,19 @@ app.get("/M01087633/followers", (request, response) => {
         database.Find("Posts", {user: {$in: followers}}).then(feedPosts => { 
             response.send({posts: feedPosts});
         });
+    });
+});
+
+app.post("/M01087633/upload", (request, response) => {
+    const uploadFile = Object.assign({}, request.files)["fileUpload"];
+    console.log(Object.keys(uploadFile));
+    console.log(typeof uploadFile.name);
+    const uniqueName = v4() + uploadFile.name.substring(uploadFile.name.indexOf('.'), uploadFile.name.length);
+    console.log("UploadFile: ", uploadFile.name, uniqueName);
+    
+    uploadFile.mv('./public/uploads/' + uniqueName, (err) => {
+        if (err) response.send({error: true});
+        else response.send({error: false, fileName: uniqueName});
     });
 });
 

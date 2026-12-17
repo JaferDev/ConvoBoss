@@ -109,4 +109,24 @@ async function DeleteWebService(path, value, key)
     catch(err) {console.log(err);}
 }
 
-export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage, GetDocument, PostWebService, GetWebService, DeleteWebService };
+async function FileUpload(file)
+{
+    try{
+        const fileData = new FormData();
+        fileData.append("fileUpload", file);
+        console.log("File Data: ",fileData);
+        const response = await fetch(`/M01087633/upload`, {
+            method: "POST",
+            body: fileData
+        });
+        console.log("response: ",response);
+        if (!response.ok) return;
+        const responseData = await response.json();
+
+        if (responseData.error) console.log("ERROR");
+        else return responseData.fileName;
+    }
+    catch(err) {console.log(err);}
+}
+
+export { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, DeleteStorage, GetDocument, PostWebService, GetWebService, DeleteWebService, FileUpload };

@@ -95,8 +95,11 @@ async function RegisterValidation(email, username, fullName, dob, password, conf
             if (!ValidateForm(fields, "Registration Successful!")) return false;
 
             const newUser = new User(email, username, fullName, dob, password, profilePic, gender);
-            AppendStorage("users", newUser);
-            return true;
+            console.log(profilePic);
+            console.log(profilePic.files);
+            newUser.AddToStorage(profilePic).then(output => {
+                return output;
+            });       
         });
     }
     catch(err) {console.log("RegistrationValidator", err);}

@@ -1,4 +1,4 @@
-import { GetWebService } from "./storagehandler.js";
+import { FileUpload, PostWebService } from "./storagehandler.js";
 
 class User
 {
@@ -9,12 +9,24 @@ class User
         this.fullName = fullName;
         this.dob = dob;
         this.password = password;
-        this.pfp = pfp;
+        this.pfp;
         this.gender = gender;
         this.followers = [];
         this.following = [];
         this.posts = [];
+        console.log(this.pfp);
     }
+
+    async AddToStorage(pfp)
+    {   
+        console.log(pfp.files[0]);
+        return await FileUpload(pfp.files[0]).then(fileName => {
+            console.log(fileName);  
+            this.pfp = fileName;
+            console.log(this);
+            return PostWebService("users", this, "output");
+        });
+    }   
 }
 
 class Post

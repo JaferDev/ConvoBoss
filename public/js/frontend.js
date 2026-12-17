@@ -73,13 +73,11 @@ function DynamicPages(page)
             break;
         case "ProfilePage":
             DisplayRightProfile("profileRightProfile");
-            console.log("Profile Page Loaded");
             document.getElementById("ProfilePostsContainer").innerHTML = "";
-            ReadSession().then(x => {
-                console.log(x);
-                DisplayPosts(5, x, "ProfilePostsContainer", true, "Profile");
-                DisplayProfile(x);
-            })
+            ReadSession().then(loggedInUsername => {
+                DisplayProfile(loggedInUsername);
+                DisplayPosts(5, loggedInUsername, "ProfilePostsContainer", true, "Profile");
+            });
             break;
         case "PostPage":
             CheckCharCount("createPostTitle", "titleCnt", 64);

@@ -75,11 +75,8 @@ app.post("/M01087633/contents", (request, response) => {
     const newPost = request.body;
     database.Find("Posts").then(posts => {
         newPost.postID = 10000 + posts.length;
-        database.InsertOne("Posts", newPost);
-        console.log("Inserted");
-        console.log(newPost.postID);
+        database.InsertOne("Posts", newPost)
         database.Update("Posts", {username: newPost.user}, {$push: {posts: newPost.postID}});
-        console.log("Updated"); 
         response.send({output: "Successfuly added"});
     });
     
@@ -89,10 +86,14 @@ app.post("/M01087633/contents", (request, response) => {
 app.get("/M01087633/contents/*", (request, response) => {
     for(let key in request.query)
     {
-        console.log({postID: Number(request.query.postID)});
-        database.Find("Posts", {postID: Number(request.query.postID)}).then(queryPosts => {
+        let postQuery;
+        if (key == "user") postQuery = {user: request.query[key]};
+        else postQuery = {postID: Number(request.query[key])};
+        console.log("PostQuery: ", postQuery);
+
+        database.Find("Posts", postQuery).then(queryPosts => {
             console.log(queryPosts);
-            if (queryPosts === undefined) response.send({error: true});
+            if (queryPosts === undefined || queryPosts.length == 0) response.send({error: true});
             else response.send({contents: queryPosts, error: false}); 
         });
     }
@@ -123,7 +124,7 @@ app.post("/M01087633/follow", (request, response) => {
 app.delete("/M01087633/follow", (request, response) => {
     //body = {user: loggedInUser, postUsername: username}
     const body = request.body;
-    console.log(body);
+    console.log("Body:", body);
     const loggedInUser = body.user;
     const postUser = body.postUserObj;
 
@@ -135,7 +136,7 @@ app.delete("/M01087633/follow", (request, response) => {
     
     response.send({output: "Unfollowed User"});
 });
-
+    
 // Like or unlike post (/M01087633/like)
 app.post("/M01087633/like", (request, response) => {
     const likedPostID = request.body.id;

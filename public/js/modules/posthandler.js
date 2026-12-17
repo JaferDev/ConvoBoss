@@ -19,7 +19,7 @@ function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage
     ReadSession().then(loggedInUser => {
         GetPosts(feedType, username).then(posts => {
             console.log(posts);
-        
+            if (posts.error) return;
             if (posts.length > numPosts) posts = GetFirstN(posts, numPosts);
             posts.forEach(post => { DisplayPost(post, id, profilePage); });
         });   
@@ -34,7 +34,12 @@ async function GetPosts(feedType, username)
             case "ForYou":
                 return await GetWebService("foryou", "posts");
             case "Profile":
-                return await GetDocument("contents", username, "username");
+                return await GetDocument("contents", username, "user").then(output => {
+                    if (output.error) return {error: true};
+                    const posts = output.contents;
+                    return posts;
+                });
+                break;
             case "Following":
                 return await GetWebService("feed", "posts")
             default:
@@ -103,7 +108,7 @@ function GetPostDate(date)
 
 function ClickLike(likedPostID)
 {
-    GetDocument("contents", likedPostID, "postID").then(post => {
+    GetDocument("contents", Number(likedPostID), "postID").then(post => {
         PostWebService("like", {id: likedPostID}, "liked").then(liked => {
             if (liked) document.getElementById(`postLike${likedPostID}`).src = "sprites/heartfilled.png";
             else document.getElementById(`postLike${likedPostID}`).src = "sprites/heartunfilled.png";
@@ -114,7 +119,8 @@ function ClickLike(likedPostID)
 function ClickFollow(postID)
 {
     let isFollow = false;
-    GetDocument("contents", postID, "postID").then(posts => {
+    GetDocument("contents", Number(postID), "postID").then(posts => {
+        console.log(posts);
         const post = posts.contents[0];
         GetDocument("users", post.user, "username").then(postUsers => {
             const postUser = postUsers.users[0];
@@ -165,6 +171,11 @@ function DisplayFollowing(post, isFollow)
 {
     const followBtn = document.getElementById(`followBtn${post.postID}`);
 
+    if (isFollow === undefined)
+    {
+        if (loggedInUser.following.includes(post.user)) isFollow = true;
+        else isFollow = false;
+    }
     if (isFollow) followBtn.src = "sprites/unfollowBtn.png"
     else followBtn.src = "sprites/followBtn.png"
 }

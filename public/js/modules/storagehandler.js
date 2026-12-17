@@ -29,6 +29,7 @@ function ReadStorage(key)
 async function GetDocument(document, idValue, id)
 {
     try{
+        console.log(`/M01087633/${document}/q?${id}=${idValue}`);
         const response = await fetch(`/M01087633/${document}/q?${id}=${idValue}`);
         if (!response.ok) return;
 
@@ -84,7 +85,7 @@ async function PostWebService(path, value, key)
             headers: { "Content-type": "application/json" },
             body: JSON.stringify(value)
         });
-        
+
         if (!response.ok) return;
         const responseData = await response.json();
         return responseData[key];

@@ -1,8 +1,8 @@
-/**GET: /M01087633/document/q?id=idValue */
-async function GetDocument(document, idValue, id)
+/**GET: `/M01087633/${document}/${queryString}?${id}=${idValue}` */
+async function GetDocument(document, idValue, id, queryString = "q")
 {
     try{
-        console.log(`/M01087633/${document}/q?${id}=${idValue}`);
+        console.log(`/M01087633/${document}/${queryString}?${id}=${idValue}`);
         const response = await fetch(`/M01087633/${document}/q?${id}=${idValue}`);
         if (!response.ok) return;
 

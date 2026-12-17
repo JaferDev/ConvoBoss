@@ -33,4 +33,13 @@ function GetPost(postID)
     })
 }
 
-export {GetFirstN, ShuffleArray, GetUser, GetPost};
+function TruncateDecimals(floatValue, decimalCount)
+{
+    let multiplier = Math.pow(10, decimalCount),
+        adjustedNum = floatValue * multiplier,
+        truncatedNum = Math[adjustedNum < 0 ? 'ceil' : 'floor'](adjustedNum);
+
+    return truncatedNum / multiplier;
+}
+
+export {GetFirstN, ShuffleArray, GetUser, GetPost, TruncateDecimals};

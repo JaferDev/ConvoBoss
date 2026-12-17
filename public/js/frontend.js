@@ -1,9 +1,10 @@
 import {RegisterValidation, LoginValidation, EnterPost, ChangeProfile } from './modules/inputvalidation.js';
-import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount } from './modules/posthandler.js';
+import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount, Summarise } from './modules/posthandler.js';
 import { DeleteSession, ReadSession } from './modules/sessionhandler.js';
 import { DisplayProfile } from './modules/profilehandler.js';
 import { Searcher } from './modules/searchhandler.js';
 import { GetDocument } from './modules/storagehandler.js';
+import { SearchGame } from './modules/gamebrainhandler.js';
 
 class Page{
     /**
@@ -24,8 +25,9 @@ const aboutPage = new Page("About");
 const postPage = new Page("Post");
 const settingsPage = new Page("Settings");
 const searchPage = new Page("Search");
+const gamePage = new Page("Game");
 
-let pages = [ loginPage, registerPage, mainPage, profilePage, aboutPage, postPage, settingsPage, searchPage ];
+let pages = [ loginPage, registerPage, mainPage, profilePage, aboutPage, postPage, settingsPage, searchPage, gamePage ];
 
 window.onload = Init;
 window.Register = Register;
@@ -39,7 +41,9 @@ window.GoToProfile = GoToProfile;
 window.SearchUser = SearchUser;
 window.ChangeProfile = AttemptChangingProfile;
 window.ChangeFeed = ChangeFeed;
-
+window.Summarise = Summarise;
+window.GameSearch = GameSearch;
+window.Redirect = Redirect;
 /**
  * 
  * @param {string} newPage - Name of page to go to
@@ -52,7 +56,7 @@ function ChangePage(pageName, logout = false)
 
     let newPage = GetPage(pageName);
     
-    if (["MainPage", "ProfilePage", "PostPage", "SearchPage", "SettingsPage"].includes(pageName))
+    if (["MainPage", "ProfilePage", "PostPage", "SearchPage", "SettingsPage", "AboutPage", "GamePage"].includes(pageName))
     {
         ReadSession().then(x => {
             newPage.element.style.display = "block";
@@ -71,7 +75,6 @@ function DynamicPages(page)
         case "MainPage":
             document.getElementById("PostsArea").innerHTML = "";
             DisplayPosts(5);
-            console.log("Gonna Display");
             DisplayRightProfile("mainRightProfile");
             break;
         case "ProfilePage":
@@ -96,6 +99,9 @@ function DynamicPages(page)
         case "SettingsPage":
             DisplayRightProfile("settingsRightProfile");
             break;
+        case "GamePage":
+            DisplayRightProfile("gameRightProfile");
+            break;
         default:
             break;
     }
@@ -114,7 +120,6 @@ function GetPage(pageName)
 function Init()
 {
     IsLoggedIn().then(loggedIn => {
-        console.log(loggedIn);
         if (loggedIn) ChangePage("MainPage");
         else ChangePage('LoginPage');
     })
@@ -153,7 +158,6 @@ function Login()
     const password = document.getElementById("loginPassword").value;
 
     LoginValidation(username, password).then(isValidated => {
-        console.log(isValidated);
         if (isValidated) ChangePage("MainPage");
     });
 }
@@ -170,10 +174,11 @@ function CreatePost()
 
 function DisplayRightProfile(pageId)
 {
-    console.log("In function");
+    console.log(pageId);
     ReadSession().then(loggedInUsername => {
         GetDocument("users", loggedInUsername, "username").then(users => {
             const user = users.users[0];
+            console.log(user);
             document.getElementById(pageId).innerHTML = `
             <img src="uploads/${user.pfp}" class="Icon">
             <p class="Subtitle">${loggedInUsername}</p>`;
@@ -192,7 +197,6 @@ function ToggleMode()
     let style = getComputedStyle(root);
 
     for(let i = 0; i < variableNames.length; i++) variableValues.push(style.getPropertyValue(`--${variableNames[i]}`));
-    console.log(variableValues);
     //Alt becomes current colour scheme
     for(let i = 0; i < variableNames.length; i++)
     {
@@ -267,11 +271,21 @@ function DisplayFeedChange(ids, index)
 {
     ids.forEach(id => {
         const box = document.getElementById(id);
-        console.log(id, box);
         box.style.letterSpacing = "0px";
         box.style.backgroundColor = "rgba(255, 255, 255, 0)";
     });
     const box = document.getElementById(ids[index]);
     box.style.letterSpacing = "1px";
     box.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+}
+
+function GameSearch()
+{
+    const userInput = document.getElementById("gameSearchInput").value;
+    SearchGame(userInput, "GameSearchResults");
+}
+
+function Redirect(url)
+{
+    window.open(url);
 }

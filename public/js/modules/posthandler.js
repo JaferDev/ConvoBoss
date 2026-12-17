@@ -77,6 +77,7 @@ function DisplayPost(post, id = "PostsArea", profilePage)
                                     <hr>
                                     <div class="PostFooter">
                                         <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike(${post.postID})">
+                                        <img class="postRobot" id="postRobot${post.postID}" src="sprites/robot.png" onclick="Summarise(${post.postID})">
                                         <p class="Caption">${post.desc}</p>
                                         <p class="postDate">${GetPostDate(post.datePosted)}d</p>
                                     </div>
@@ -174,4 +175,17 @@ function CheckCharCount(inputId, countId, maxLen)
     });
 }
 
-export { CreatePost, ClickLike, DisplayPost, ClickFollow, DisplayPosts, CheckCharCount };
+function Summarise(postID)
+{
+    GetDocument("contents", postID, "postID").then(output => {
+        if (output.error) return;
+
+        const post = output.contents[0];
+        const context = {text: `Post Title: ${post.title}\nPost Body: ${post.body}\nPost Description: ${post.desc}`};
+        PostWebService("summary", context, "output").then(output => {
+            console.log(output);
+        });
+    }); 
+}
+
+export { CreatePost, ClickLike, DisplayPost, ClickFollow, DisplayPosts, CheckCharCount, Summarise };

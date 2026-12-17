@@ -68,7 +68,7 @@ div.LeftSidebar{
     flex-direction: column;
     width: 10%;
     height: 99%;
-    gap: 35px;
+    gap: 25px;
     position: fixed;
     border: 5px solid var(--surface);
     align-items: center;
@@ -96,7 +96,7 @@ div.LeftSidebar img[src="sprites/icon.png"]{
     width: 90px;
     height: 90px;
     margin-top: 20px;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
 }
 
 div.ColumnContainer{
@@ -378,7 +378,7 @@ div#CentreColumn{
     gap: 10px;
 }
 
-div#MainTabs{
+div.Tabs{
     display: flex;
     flex-direction: row;
     text-align: center;
@@ -388,7 +388,7 @@ div#MainTabs{
     background-color: var(--surface);
 }
 
-div#MainTabs p {
+div.Tabs p {
     cursor: pointer;
     color: var(--secondary);
     margin: 0;
@@ -401,7 +401,7 @@ div#MainTabs p {
     border-radius: 5px;
 }
 
-div#MainTabs p:hover{
+div.Tabs p:hover{
     letter-spacing: 1px;;
     background-color: rgba(255, 255, 255, 0.1);
 }
@@ -556,7 +556,7 @@ div.PostFooter{
     padding-bottom: 5px;
 }
 
-div.PostFooter img.postHeart{
+img.postHeart{
     width: 40px;
     height: 40px;
     position: absolute;
@@ -566,6 +566,19 @@ div.PostFooter img.postHeart{
 }
 
 img.postHeart:hover{
+    transform: scale(1.1);
+}
+
+img.postRobot{
+    width: 40px;
+    height: 40px;
+    position: absolute;
+    left: 27%;
+    cursor: pointer;
+    transition: all ease 0.2s;
+}
+
+img.postRobot:hover{
     transform: scale(1.1);
 }
 
@@ -754,7 +767,7 @@ div#SearchContainer p.PageHead{
     margin-bottom: 1%;
 }
 
-div#SearchBar{
+div.SearchBar{
     width: 80%;
     margin-left: auto;
     margin-right: auto;
@@ -767,7 +780,7 @@ div#SearchBar{
     margin-bottom: 10px;
 }
 
-div#SearchBar input{
+div.SearchBar input{
     height: 45px;
     width: 70%;
     border: none;
@@ -779,7 +792,7 @@ div#SearchBar input{
     padding-left: 20px;   
 }
 
-div#SearchBar img{
+div.SearchBar img{
     margin-left: 100px;
     margin-top: 2px;
     width: 40px;
@@ -788,7 +801,7 @@ div#SearchBar img{
     cursor: pointer;
 }
 
-div#SearchResults{
+div.SearchResults{
     background-color: var(--surface);
     border: 1px solid var(--neutral);
     border-radius: 3px;
@@ -847,6 +860,63 @@ div.SearchProfile p.Title{
 
 div.SearchProfile div{
     margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Game */
+div#GameSearchContainer{
+    margin-left: 0;
+    width: 90%;
+}
+
+div.SearchGame{
+    padding: 5px;
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+    height: 80px;
+    background-color: var(--background);
+    border-radius: 5px;
+    cursor: pointer;
+    border-color: var(--surface);
+
+    transition: all ease 0.4s;
+}
+
+div.SearchGame:hover{
+    margin-top: 3px;
+    margin-bottom: 3px;
+    border: 2px solid var(--primary);
+    transform: scale(1.01);
+    letter-spacing: 1px;
+}
+
+div.SearchGame img{
+    width: 70px;
+    height: 70px;
+    margin-top: 5px;
+    margin-left: 10px;
+    margin-right: 5px;
+}
+
+div.SearchGame p{
+    margin: 0;
+    margin-top: 15px;
+}
+
+div.SearchGame p.Caption{
+    margin: 0;
+}
+
+div.SearchGame p.Title{
+    text-align: left;
+    font-size: 40px;
+    width: 40%;
+}
+
+div.SearchGame div{
     display: flex;
     flex-direction: column;
     gap: 0;

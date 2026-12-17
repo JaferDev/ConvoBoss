@@ -3,6 +3,7 @@ import express from 'express';
 import expressSession from 'express-session';
 import bodyParser from 'body-parser';
 import fileUpload from 'express-fileupload';
+import axios from 'axios';
 import { v4 } from 'uuid';
 import { Database } from './databasehandler.js';
 
@@ -236,6 +237,45 @@ app.post("/M01087633/upload", (request, response) => {
         if (err) response.send({error: true});
         else response.send({error: false, fileName: uniqueName});
     });
+});
+
+//Generates summary
+app.post("/M01087633/summary", async (request, response) => {
+    //{text: (postTitle + \n + postBody + \n + postDesc)}
+    const body = request.body;
+
+    try{
+        const interaction = await axios.post(
+            "https://generativelanguage.googleapis.com/v1beta/interactions", 
+            {
+                model: "gemma-4-26b-a4b-it",
+                contents: `Summarize the following post in my social networking website in less than 50 words: ${body.text}`,
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.GEMENI_API_KEY}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+        
+        console.log(interaction.output_text);
+        response.send({output: interaction.output_text});
+    }
+    catch(err){console.log("Summarisation Error: ", err);}
+});
+
+app.get("/M01087633/searchgame/*", async (request, response) => {
+    // games?query=game+name
+    console.log(request.query);
+    const url = `https://api.gamebrain.co/v1/games?query=${request.query.query}`;
+    console.log(url);
+    try{
+        const output = await axios.get(url, {
+            headers: {'x-api-key': process.env.GAMEBRAIN_API_KEY} 
+        });
+        response.send({output: output.data.results});
+    }
+    catch(err) {console.log("SearchGame Error", err);}
 });
 
 app.listen(8080, () => {console.log("Listening on http://localhost:8080")});

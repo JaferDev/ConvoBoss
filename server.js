@@ -31,7 +31,11 @@ app.post(`/M01087633/users`, (request, response) => {
 app.get("/M01087633/users/*", (request, response) => {
     for (let key in request.query)
     {
-        database.Find("Users", request.query).then(x => {
+        let query;
+        if (key == "username") query = {username: request.query[key]};
+        else query = {username: {$regex: request.query[key]}};
+        console.log(query);
+        database.Find("Users", query).then(x => {
             if (x === undefined || x.length == 0) response.send({error: true});
             else response.send({users: x, error: false});
         });

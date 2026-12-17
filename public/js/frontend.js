@@ -199,10 +199,16 @@ function ToggleMode()
 
 function GoToProfile(username)
 {
-    ChangePage("ProfilePage");
+    pages.forEach(page => {
+        page.element.style.display = "none";
+    });
+
+    profilePage.element.style.display = "block";
     document.getElementById("ProfilePostsContainer").innerHTML = "";
+    
     DisplayProfile(username);
-    DisplayPosts(5, username, "ProfilePostsContainer");
+    DisplayPosts(5, username, "ProfilePostsContainer", false, "Profile");
+    DisplayRightProfile("profileRightProfile");
 }
 
 async function IsLoggedIn()

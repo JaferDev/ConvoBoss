@@ -16,6 +16,7 @@ async function CreatePost(user, title, body, desc, datePosted, imgPath)
 
 function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage = false, feedType = "ForYou")
 {
+    document.getElementById(id).innerHTML = "";
     ReadSession().then(loggedInUser => {
         GetPosts(feedType, username).then(posts => {
             console.log(posts);

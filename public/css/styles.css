@@ -412,6 +412,14 @@ div#PostsArea{
     gap: 30px;
 }
 
+img.Refresh{
+    margin-left: auto;
+    margin-right: auto;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+}
+
 div.RightSidebar{
     align-items: center;
     margin: 0;

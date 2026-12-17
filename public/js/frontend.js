@@ -1,6 +1,6 @@
 import {RegisterValidation, LoginValidation, EnterPost, ChangeProfile } from './modules/inputvalidation.js';
-import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount, ClickDelete } from './modules/posthandler.js';
-import { ReadSession } from './modules/sessionhandler.js';
+import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount } from './modules/posthandler.js';
+import { DeleteSession, ReadSession } from './modules/sessionhandler.js';
 import { DisplayProfile } from './modules/profilehandler.js';
 import { Searcher } from './modules/searchhandler.js';
 import { GetDocument } from './modules/storagehandler.js';
@@ -35,7 +35,6 @@ window.CreatePost = CreatePost;
 window.ClickFollow = ClickFollow;
 window.ClickLike = ClickLike;
 window.ToggleMode = ToggleMode;
-window.ClickDelete = ClickDelete;
 window.GoToProfile = GoToProfile;
 window.SearchUser = SearchUser;
 window.ChangeProfile = AttemptChangingProfile;
@@ -45,7 +44,7 @@ window.ChangeFeed = ChangeFeed;
  * 
  * @param {string} newPage - Name of page to go to
  */
-function ChangePage(pageName)
+function ChangePage(pageName, logout = false)
 {
     pages.forEach(page => {
         page.element.style.display = "none";
@@ -61,6 +60,8 @@ function ChangePage(pageName)
         });
     }
     else newPage.element.style.display = "block";
+
+    if (logout) DeleteSession();
 }
 
 function DynamicPages(page)

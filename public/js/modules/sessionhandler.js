@@ -31,4 +31,15 @@ async function ReadSession()
     catch(err) {console.log("Error" + err);}
 }
 
-export {StartSession, ReadSession};
+async function DeleteSession()
+{
+    try {
+        const response = await fetch("/M01087633/login", {
+            method: "DELETE",
+        });
+        if (!response.ok) return;
+    }
+    catch(err){ console.log("Error" + err); }
+}
+
+export {StartSession, ReadSession, DeleteSession};

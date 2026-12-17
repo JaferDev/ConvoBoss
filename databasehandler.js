@@ -81,14 +81,15 @@ class Database
             const collection = this.#database.collection(collectionName);
             const result = await collection.updateOne(searchQuery, changeQuery);
             console.log(result);
-        }
+        }   
         catch(err){console.log("UPDATE: ", err);}
     }
 
     async DeleteOne(collectionName, searchQuery)
     {
         const collection = this.#database.collection(collectionName);
-        await collection.deleteOne(searchQuery);
+        const result = await collection.deleteOne(searchQuery);
+        console.log("Delete Result: ", result, searchQuery);
     }
 
     #CreateConnectionURI()

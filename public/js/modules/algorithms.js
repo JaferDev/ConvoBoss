@@ -2,7 +2,7 @@ import { GetDocument } from "./storagehandler.js";
 
 function GetFirstN(posts, numPosts)
 {
-    return ShuffleArray(posts).slice(0, numPosts - 1);
+    return ShuffleArray(posts).slice(0, numPosts);
 }
 
 function ShuffleArray(array) 

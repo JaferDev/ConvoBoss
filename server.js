@@ -1,3 +1,4 @@
+import dotenv from 'dotenv';
 import express from 'express';
 import expressSession from 'express-session';
 import bodyParser from 'body-parser';
@@ -5,8 +6,9 @@ import fileUpload from 'express-fileupload';
 import { v4 } from 'uuid';
 import { Database } from './databasehandler.js';
 
+dotenv.config();
 const app = express();
-const database = new Database("ss5134_db_user", "gVBTAVFdvzgbSx8b", "ConvoBoss");
+const database = new Database(process.env.DB_USER, process.env.DB_PASSWORD, "ConvoBoss");
 
 app.use(express.static("public")); //Display static page
 app.use(bodyParser.json()); //Get JSON data from public js files in POST
@@ -77,10 +79,12 @@ app.get(`/M01087633/login`, (request, response) => {
 
 //Logout
 app.delete(`/M01087633/login`, (request, response) => {
+    console.log("Before Logout", request.session);
     request.session.destroy(err => {
         if (err) response.send({error: JSON.stringify(err)});
         else response.send({login: false});
     });
+    console.log(request.session);
 });
 
 //Social Networking
@@ -115,7 +119,8 @@ app.get("/M01087633/contents/*", (request, response) => {
 });
 
 app.delete("/M01087633/contents", (request, response) =>{
-
+    const body = request.body;
+    database.DeleteOne("posts", body);
 });
 
 //Follow Other User
@@ -191,6 +196,13 @@ app.get("/M01087633/foryou", (request, response) => {
     });
 });
 
+app.post("/M01087633/view", (request, response) => {
+    //{postID: 10002} (example)
+    const body = request.body;
+    database.Update("Posts", body, {$push: {views: request.session.username}});
+    response.send({output: "Viewed"});
+});
+
 //Get Following Page (feed)
 app.get("/M01087633/feed", (request, response) => {
     database.Find("Users", {username: request.session.username}).then(users => {
@@ -213,8 +225,8 @@ app.get("/M01087633/followers", (request, response) => {
 });
 
 app.post("/M01087633/upload", (request, response) => {
-    if (uploadFile === undefined) {response.send({fileName: ""}); return;}
     const uploadFile = Object.assign({}, request.files)["fileUpload"];
+    if (uploadFile === undefined) {response.send({fileName: ""}); return;}
     console.log(Object.keys(uploadFile));
     console.log(typeof uploadFile.name);
     const uniqueName = v4() + uploadFile.name.substring(uploadFile.name.indexOf('.'), uploadFile.name.length);

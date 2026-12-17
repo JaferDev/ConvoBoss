@@ -1,7 +1,7 @@
-import { ReadStorage, UpdateStorage, DeleteStorage, WriteStorage, GetDocument, GetWebService, PostWebService, DeleteWebService } from "./storagehandler.js";
+import { GetDocument, GetWebService, PostWebService, DeleteWebService } from "./storagehandler.js";
 import { ReadSession } from "./sessionhandler.js";
 import { Post } from "./data.js"
-import { GetFirstN, GetPost, GetUser } from "./algorithms.js";
+import { GetFirstN } from "./algorithms.js";
 
 let loggedInUser;
 
@@ -94,8 +94,8 @@ function DisplayPost(post, id = "PostsArea", profilePage)
 
 function CheckIfProfile(profilePage, post)
 {
-    if (!profilePage) return `<img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow(${post.postID})">`;
-    return `<img id="deleteBtn${post.postID}" class="deleteBtn" src="sprites/delete.png" onclick="ClickDelete(${post.postID})">`;
+    if (profilePage) return `<img src="">`;
+    return `<img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow(${post.postID})">`;
 }
 
 function CheckIfImg(post)
@@ -106,11 +106,7 @@ function CheckIfImg(post)
 
 function AddViewer(post)
 {
-    console.log(post);
-    if (post.views.includes(loggedInUser.username)) return;
-
-    post.views.push(loggedInUser.username);
-    UpdateStorage("posts", "postID", post, post.postID);
+    PostWebService("view", {postID: post.postID}, "output");
 }
 
 function GetPostDate(date)
@@ -146,40 +142,6 @@ function ClickFollow(postID)
     });
 }
 
-function Filter(object, objKey, value)
-{
-    let tempObj = {};
-    for (let key in object)
-    {
-        if (key != objKey) tempObj[key] = object[key];
-        else 
-        {
-            object[objKey].forEach(element => {
-                if (element != value) {
-                    if (tempObj[objKey] === undefined) tempObj[objKey] = [element];
-                    else if (element != value) tempObj[objKey].push(element);
-                }
-            });
-        }
-    }
-
-    return tempObj;
-}
-
-function ClickDelete(postID)
-{
-    let post = GetPost(postID);
-    let postUser = GetUser(post.user);
-    let posts = ReadStorage("posts");
-    postUser = Filter(postUser, "posts", postID);
-    posts = posts.filter(userPost => userPost.postID != postID);
-    
-    console.log(postUser);
-    console.log(posts);
-    UpdateStorage("users", "username", postUser, postUser.username);
-    WriteStorage(posts, "posts");
-}
-
 function DisplayFollowing(post, isFollow)
 {
     const followBtn = document.getElementById(`followBtn${post.postID}`);
@@ -212,4 +174,4 @@ function CheckCharCount(inputId, countId, maxLen)
     });
 }
 
-export { CreatePost, ClickLike, DisplayPost, ClickFollow, DisplayPosts, CheckCharCount, ClickDelete };
+export { CreatePost, ClickLike, DisplayPost, ClickFollow, DisplayPosts, CheckCharCount };

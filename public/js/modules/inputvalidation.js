@@ -1,5 +1,5 @@
 import { User } from "./data.js";
-import { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, GetDocument, PostWebService } from "./storagehandler.js";
+import { GetDocument, PostWebService } from "./storagehandler.js";
 import { StartSession, ReadSession } from "./sessionhandler.js";
 import { CreatePost } from "./posthandler.js";
 
@@ -91,7 +91,9 @@ async function RegisterValidation(email, username, fullName, dob, password, conf
             }
             else profilePicField.value = "";
 
-            let fields = [emailField, usernameField, passwordField, confirmPasswordField, dobField, profilePicField, fullnameField];
+            const genderField = new Field("Gender", gender, {}, "gender");
+
+            let fields = [emailField, usernameField, fullnameField, passwordField, confirmPasswordField, dobField, profilePicField, genderField];
             if (!ValidateForm(fields, "Registration Successful!")) return false;
 
             const newUser = new User(email, username, fullName, dob, password, profilePic, gender);
@@ -160,6 +162,7 @@ function DisplayErrors(fields, successMsg)
     });
     
     const lastField = fields[fields.length - 1];
+    console.log(lastField);
     if (success) DisplaySuccess(lastField, successMsg);
     else document.getElementById(lastField.errorId).classList.remove("Success");
 }

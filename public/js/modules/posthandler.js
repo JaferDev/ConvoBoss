@@ -40,9 +40,10 @@ async function GetPosts(feedType, username)
                     const posts = output.contents;
                     return posts;
                 });
-                break;
             case "Following":
-                return await GetWebService("feed", "posts")
+                return await GetWebService("feed", "posts");
+            case "Followers":
+                return await GetWebService("followers", "posts");
             default:
                 return;
         }

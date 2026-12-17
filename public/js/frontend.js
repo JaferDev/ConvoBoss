@@ -38,6 +38,7 @@ window.ClickDelete = ClickDelete;
 window.GoToProfile = GoToProfile;
 window.SearchUser = SearchUser;
 window.ChangeProfile = AttemptChangingProfile;
+window.ChangeFeed = ChangeFeed;
 
 /**
  * 
@@ -233,4 +234,40 @@ function AttemptChangingProfile()
     const email = document.getElementById("settingsEmail").value;
     const password = document.getElementById("settingsPassword").value;
     ChangeProfile(profilePic, email, password);
+}
+
+function ChangeFeed(feedType)
+{
+    const boxes = ["ForYouBox", "FollowingBox", "FollowersBox"]
+    document.getElementById("PostsArea").innerHTML = "";
+    switch(feedType)
+    {
+        case "For You":
+            DisplayFeedChange(boxes, 0);
+            DisplayPosts(5);
+            break;
+        case "Following":
+            DisplayFeedChange(boxes, 1);
+            DisplayPosts(5, "", "PostsArea", false, "Following");
+            break;
+        case "Followers":
+            DisplayFeedChange(boxes, 2);
+            DisplayPosts(5, "", "PostsArea", false, "Followers");
+            break;
+        default:
+            console.log("Whatdatmean");
+    }
+}
+
+function DisplayFeedChange(ids, index)
+{
+    ids.forEach(id => {
+        const box = document.getElementById(id);
+        console.log(id, box);
+        box.style.letterSpacing = "0px";
+        box.style.backgroundColor = "rgba(255, 255, 255, 0)";
+    });
+    const box = document.getElementById(ids[index]);
+    box.style.letterSpacing = "1px";
+    box.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
 }

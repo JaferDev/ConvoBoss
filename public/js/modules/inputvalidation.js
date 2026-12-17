@@ -1,5 +1,5 @@
 import { User } from "./data.js";
-import { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, GetDocument } from "./storagehandler.js";
+import { AppendStorage, WriteStorage, ReadStorage, UpdateStorage, GetDocument, PostWebService } from "./storagehandler.js";
 import { StartSession, ReadSession } from "./sessionhandler.js";
 import { CreatePost } from "./posthandler.js";
 
@@ -225,28 +225,21 @@ function ChangeProfile(profilePic, email, password)
     //Avoiding NULL check by Field.Validate()
     if (password === "") password = " ";
     if (email === "") email = " ";
-        
-    ReadSession().then(username => {
-        GetDocument("users", username, "username").then(user => {
-            if (profilePic.value = "") 
-            {
-                ValidateForm([profilePicField], "Profile Picture Changed");
-            }
-            if (email !== " ") 
-            {
-                ValidateForm([emailField], "Email Changed");
-                user.email = email;
-                UpdateStorage("users", "username", user, user.username);
-            }
-            if (password !== " ") 
-            {
-                ValidateForm([passwordField], "Password Changed"); 
-                user.password = password;   
-                UpdateStorage("users", "username", user, user.username);
-            }
-        })
-    })
-    
+
+    if (profilePic.value = "") 
+    {
+        ValidateForm([profilePicField], "Profile Picture Changed");
+    }
+    if (email !== " ") 
+    {
+        ValidateForm([emailField], "Email Changed");
+        PostWebService("user", {$set: {"email": email}}, "output");
+    }
+    if (password !== " ") 
+    {
+        ValidateForm([passwordField], "Password Changed"); 
+        PostWebService("user", {$set: {"password": password}}, "output");
+    }
 }
 
 export { RegisterValidation, LoginValidation, EnterPost, ChangeProfile };

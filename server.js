@@ -42,6 +42,15 @@ app.get("/M01087633/users/*", (request, response) => {
     }
 });
 
+//Update one user
+app.post("/M01087633/user", (request, response) => {
+    //Body: {updateKey: updateValue}
+    const body = request.body;
+    console.log("User Body: ",body);
+    database.Update("users", {username: request.session.username}, body);
+    response.send({output: "Updated!"});
+});
+
 //Validates user by checking if username exists in Users Collection and checks is password input is equal to user's password
 app.post(`/M01087633/login`, (request, response) => {
     //Input of form {username: "xyz"}
@@ -182,12 +191,23 @@ app.get("/M01087633/foryou", (request, response) => {
 
 //Get Following Page (feed)
 app.get("/M01087633/feed", (request, response) => {
-    let loggedInUser;
-    database.Find("Users", {username: request.session.username}).then(x => {loggedInUser = x;});
-    const following = loggedInUser.following;
-    let feedPosts;
-    database.Find("Posts", {user: {$in: following}}).then(x => { feedPosts = x });
-    response.send({posts: feedPosts});
+    database.Find("Users", {username: request.session.username}).then(users => {
+        const loggedInUser = users[0];
+        const following = loggedInUser.following;
+        database.Find("Posts", {user: {$in: following}}).then(feedPosts => { 
+            response.send({posts: feedPosts});
+        });
+    });
+});
+
+app.get("/M01087633/followers", (request, response) => {
+    database.Find("Users", {username: request.session.username}).then(users => {
+        const loggedInUser = users[0];
+        const followers = loggedInUser.followers;
+        database.Find("Posts", {user: {$in: followers}}).then(feedPosts => { 
+            response.send({posts: feedPosts});
+        });
+    });
 });
 
 app.listen(8080, () => {console.log("Listening on http://localhost:8080")});

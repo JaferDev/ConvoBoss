@@ -112,6 +112,8 @@ async function DeleteWebService(path, value, key)
 async function FileUpload(file)
 {
     try{
+        if (file === undefined) return "";
+        
         const fileData = new FormData();
         fileData.append("fileUpload", file);
         console.log("File Data: ",fileData);

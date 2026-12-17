@@ -5,7 +5,7 @@ function DisplayProfile(username)
     GetDocument("users", username, "username").then(users => {
         if (users.error) return;
         const user = users.users[0];
-        const code = `<img src="sprites/profile.png">
+        const code = `<img src="uploads/${user.pfp}">
                         <div class="ProfileInfo">
                             <p class="LeftTitle">${user.username}</p>
                             <div class="PostsInfo">

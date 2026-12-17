@@ -5,11 +5,11 @@ import { GetFirstN, GetPost, GetUser } from "./algorithms.js";
 
 let loggedInUser;
 
-async function CreatePost(user, title, body, desc, datePosted, imgPath)
+async function CreatePost(user, title, body, desc, datePosted, image)
 {
     try{
-        const newPost = new Post(user, title, body, desc, datePosted); //Add imgPath
-        return await PostWebService("contents", newPost, "output");
+        const newPost = new Post(user, title, body, desc, datePosted, image); //Add imgPath
+        return await newPost.AddToStorage(image).then(output => { return output; });
     }
     catch(err){console.log("CreatePost", err);}
 }
@@ -57,33 +57,38 @@ function DisplayPost(post, id = "PostsArea", profilePage)
         GetDocument("users", loggedInUsername, "username").then(user => {
             if (user.error) return;
             else loggedInUser = user.users[0];
+            GetDocument("users", post.user, "user").then(output => {
+                const postUser = output.users[0];
+                console.log(postUser);
+                console.log(post);
+                AddViewer(post);
+                const htmlCode = `<div class="Post">
+                                    <div class="PostHeader">
+                                        <img class="postPFP" src='uploads/${postUser.pfp}' onclick="GoToProfile('${post.user}')">
+                                        <p class="postAuthor">${post.user}</p>
+                                ` + CheckIfProfile(profilePage, post) + `
+                                    </div>  
+                                    <hr>
+                                    <div class="PostContent">
+                                        <p class="postTitle">${post.title}</p>
+                                        <img class="postImg" id="postImg${post.postID}" src="">
+                                        <p class="postBody">${post.body}</p>
+                                    </div>
+                                    <hr>
+                                    <div class="PostFooter">
+                                        <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike(${post.postID})">
+                                        <p class="Caption">${post.desc}</p>
+                                        <p class="postDate">${GetPostDate(post.datePosted)}d</p>
+                                    </div>
+                                </div>`;
+                
+                document.getElementById(id).innerHTML += htmlCode;
+                if (!profilePage) DisplayFollowing(post);
+                DisplayLike(post);
+                CheckIfImg(post);
+            });
             
-            AddViewer(post);
-            console.log(user);
-            const htmlCode = `<div class="Post">
-                                <div class="PostHeader">
-                                    <img class="postPFP" src="sprites/profile.png" onclick="GoToProfile('${post.user}')">
-                                    <p class="postAuthor">${post.user}</p>
-                            ` + CheckIfProfile(profilePage, post) + `
-                                </div>  
-                                <hr>
-                                <div class="PostContent">
-                                    <p class="postTitle">${post.title}</p>
-                                    <img class="postImg" src="">
-                                    <p class="postBody">${post.body}</p>
-                                </div>
-                                <hr>
-                                <div class="PostFooter">
-                                    <img class="postHeart" id="postLike${post.postID}" src="sprites/heartunfilled.png" onclick="ClickLike(${post.postID})">
-                                    <p class="Caption">${post.desc}</p>
-                                    <p class="postDate">${GetPostDate(post.datePosted)}d</p>
-                                </div>
-                            </div>`;
-            
-            document.getElementById(id).innerHTML += htmlCode;
-            if (!profilePage) DisplayFollowing(post);
-            DisplayLike(post);
-        })
+        });
     });
 }
 
@@ -91,6 +96,12 @@ function CheckIfProfile(profilePage, post)
 {
     if (!profilePage) return `<img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow(${post.postID})">`;
     return `<img id="deleteBtn${post.postID}" class="deleteBtn" src="sprites/delete.png" onclick="ClickDelete(${post.postID})">`;
+}
+
+function CheckIfImg(post)
+{
+    if (post.imgPath == "") return;
+    document.getElementById("postImg" + post.postID).src = `uploads/${post.imgPath}`;
 }
 
 function AddViewer(post)

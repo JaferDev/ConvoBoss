@@ -31,11 +31,11 @@ class User
 
 class Post
 {
-    constructor(user, title, body, desc, datePosted, imgPath = "sprites/profile.png")
+    constructor(user, title, body, desc, datePosted)
     {
         this.title = title;
         this.body = body;
-        this.imgPath = imgPath;
+        this.imgPath;
         this.user = user
         this.desc = desc;
         this.datePosted = datePosted;
@@ -43,6 +43,15 @@ class Post
         this.views = [];
         this.postID;
     }
+    async AddToStorage(image)
+    {   
+        console.log(image.files[0]);
+        return await FileUpload(image.files[0]).then(fileName => { 
+            console.log(fileName);
+            this.imgPath = fileName;
+            return PostWebService("contents", this, "output");
+        });
+    } 
 }
 
 export {User, Post};

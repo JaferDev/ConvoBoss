@@ -213,6 +213,7 @@ app.get("/M01087633/followers", (request, response) => {
 });
 
 app.post("/M01087633/upload", (request, response) => {
+    if (uploadFile === undefined) {response.send({fileName: ""}); return;}
     const uploadFile = Object.assign({}, request.files)["fileUpload"];
     console.log(Object.keys(uploadFile));
     console.log(typeof uploadFile.name);

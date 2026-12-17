@@ -199,8 +199,8 @@ async function EnterPost(title, body, img, desc)
     const fields = [titleField, bodyField, imgField, descField];
     if (!ValidateForm(fields, "Post Created!")) return false;
 
-    return await ReadSession().then(x => {
-        return CreatePost(x, title, body, desc, new Date, img);
+    return await ReadSession().then(loggedInUsername => {
+        return CreatePost(loggedInUsername, title, body, desc, new Date, img);
     });
 }
 

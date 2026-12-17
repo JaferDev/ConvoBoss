@@ -3,6 +3,7 @@ import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount, ClickDelete } fro
 import { ReadSession } from './modules/sessionhandler.js';
 import { DisplayProfile } from './modules/profilehandler.js';
 import { Searcher } from './modules/searchhandler.js';
+import { GetDocument } from './modules/storagehandler.js';
 
 class Page{
     /**
@@ -169,11 +170,13 @@ function CreatePost()
 function DisplayRightProfile(pageId)
 {
     console.log("In function");
-    ReadSession().then(x => {
-        console.log(x);
-        document.getElementById(pageId).innerHTML = `
-            <img src="sprites/profile.png" class="Icon">
-            <p class="Subtitle">${x}</p>`;
+    ReadSession().then(loggedInUsername => {
+        GetDocument("users", loggedInUsername, "username").then(users => {
+            const user = users.users[0];
+            document.getElementById(pageId).innerHTML = `
+            <img src="uploads/${user.pfp}" class="Icon">
+            <p class="Subtitle">${loggedInUsername}</p>`;
+        });
     });
 }
 

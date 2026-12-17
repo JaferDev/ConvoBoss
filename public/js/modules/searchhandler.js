@@ -31,7 +31,7 @@ class Searcher
             resultUsers.forEach(user => {
                 console.log(user);
                 htmlCode += `<div class="SearchProfile" onclick="GoToProfile('${user.username}')">
-                                <img src="sprites/profile.png">
+                                <img src="uploads/${user.pfp}">
                                 <p class="Title">${user.username}</p>
                                 <div>
                                     <p class="Caption">${user.posts.length} posts</p>

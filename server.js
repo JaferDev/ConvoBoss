@@ -1,3 +1,6 @@
+import dns from 'dns';
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 import dotenv from 'dotenv';
 import express from 'express';
 import expressSession from 'express-session';
@@ -17,7 +20,7 @@ app.use(fileUpload()); //Upload files into /public/uploads
 app.use(
     expressSession({
         secret: "123",
-        cookie: {maxAge: 500000},
+        cookie: {maxAge: 3600000},
         resave: false,
         saveUninitialized: true
     })
@@ -246,20 +249,23 @@ app.post("/M01087633/summary", async (request, response) => {
 
     try{
         const interaction = await axios.post(
-            "https://generativelanguage.googleapis.com/v1beta/interactions", 
+            "https://api.groq.com/openai/v1/responses",
             {
-                model: "gemma-4-26b-a4b-it",
-                contents: `Summarize the following post in my social networking website in less than 50 words: ${body.text}`,
-            },
+                "model": "openai/gpt-oss-120b",
+                "input": `Generate a very brief summary for a post in my social networking website in less than 50 words: ${body.text}`
+            }, 
             {
                 headers: {
-                    Authorization: `Bearer ${process.env.GEMENI_API_KEY}`,
+                    Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
                     'Content-Type': 'application/json'
                 }
-            });
-        
-        console.log(interaction.output_text);
-        response.send({output: interaction.output_text});
+            }        
+        )
+
+        const output = interaction.data.output[1].content[0].text;
+        console.log(output);
+        if (output === undefined) response.send({body: "ERROR"});
+        else response.send({body: output});
     }
     catch(err){console.log("Summarisation Error: ", err);}
 });
@@ -267,7 +273,7 @@ app.post("/M01087633/summary", async (request, response) => {
 app.get("/M01087633/searchgame/*", async (request, response) => {
     // games?query=game+name
     console.log(request.query);
-    const url = `https://api.gamebrain.co/v1/games?query=${request.query.query}`;
+    const url = `https://api.gamebrain.co/v1/games?query=${request.query.query}&sort=computed_rating&sort-order=desc`;
     console.log(url);
     try{
         const output = await axios.get(url, {

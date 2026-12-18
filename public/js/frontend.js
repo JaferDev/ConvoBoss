@@ -134,6 +134,12 @@ function AddListeners()
     searchInputElement.addEventListener("keydown", function(event) {
         if (event.key == "Enter") SearchUser();
     });
+
+    //Search Game
+    const gameSearchInputElement = document.getElementById("gameSearchInput");
+    gameSearchInputElement.addEventListener("keydown", function(event) {
+        if (event.key == "Enter") GameSearch();
+    });
 }
 
 function Register()

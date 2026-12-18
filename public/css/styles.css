@@ -25,7 +25,6 @@
   --alt-success: #2bab60;
   --alt-warning: #ec9c13;
   --alt-error: #db2424;
-
 }
 
 /* Fonts */
@@ -580,6 +579,19 @@ img.postRobot{
 
 img.postRobot:hover{
     transform: scale(1.1);
+}
+
+div.PostSummary{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-bottom: 5px;
+    justify-items: center;
+}
+
+div.PostSummary p{
+    text-align: center;
+    margin: 0;
 }
 
 p.LongInput{

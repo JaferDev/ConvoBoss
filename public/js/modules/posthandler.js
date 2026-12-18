@@ -81,6 +81,10 @@ function DisplayPost(post, id = "PostsArea", profilePage)
                                         <p class="Caption">${post.desc}</p>
                                         <p class="postDate">${GetPostDate(post.datePosted)}d</p>
                                     </div>
+                                    <div class="Hidden" id="summaryDiv${post.postID}">
+                                        <p class="Subtitle">Summary: </p>
+                                        <p class="Caption" id="postSummary${post.postID}"></p>
+                                    </div>
                                 </div>`;
                 
                 document.getElementById(id).innerHTML += htmlCode;
@@ -182,8 +186,12 @@ function Summarise(postID)
 
         const post = output.contents[0];
         const context = {text: `Post Title: ${post.title}\nPost Body: ${post.body}\nPost Description: ${post.desc}`};
-        PostWebService("summary", context, "output").then(output => {
-            console.log(output);
+        PostWebService("summary", context, "body").then(output => {
+            const summaryDiv = document.getElementById(`summaryDiv${postID}`);
+            const summaryTxt = document.getElementById(`postSummary${postID}`);
+            console.log(summaryDiv, summaryTxt);
+            if (summaryDiv.classList.contains("Hidden")) summaryDiv.classList.add("PostSummary");
+            summaryTxt.innerHTML = output;
         });
     }); 
 }

@@ -5,6 +5,7 @@ import { DisplayProfile } from './modules/profilehandler.js';
 import { Searcher } from './modules/searchhandler.js';
 import { GetDocument } from './modules/storagehandler.js';
 import { SearchGame } from './modules/gamebrainhandler.js';
+import { SearchCard } from './modules/cardtrackerhandler.js';
 
 class Page{
     /**
@@ -43,7 +44,10 @@ window.ChangeProfile = AttemptChangingProfile;
 window.ChangeFeed = ChangeFeed;
 window.Summarise = Summarise;
 window.GameSearch = GameSearch;
+window.CardSearch = CardSearch;
 window.Redirect = Redirect;
+window.ChangeTab = ChangeTab;
+
 /**
  * 
  * @param {string} newPage - Name of page to go to
@@ -101,6 +105,7 @@ function DynamicPages(page)
             break;
         case "GamePage":
             DisplayRightProfile("gameRightProfile");
+            ChangeTab("SearchGame");
             break;
         default:
             break;
@@ -289,6 +294,39 @@ function GameSearch()
 {
     const userInput = document.getElementById("gameSearchInput").value;
     SearchGame(userInput, "GameSearchResults");
+}
+
+function CardSearch()
+{
+    const userInput = document.getElementById("cardSearchInput").value;
+    SearchCard(userInput, "CardSearchResults");
+}
+
+function ChangeTab(tabName)
+{
+    const gameBox = document.getElementById("GameSearchContainer");
+    const cardBox = document.getElementById("CardSearchContainer");
+    const chatBox = document.getElementById("ChatbotContainer");
+    switch(tabName)
+    {
+        case "SearchGame":  
+            gameBox.style.display = "block";
+            cardBox.style.display = "none";
+            chatBox.style.display = "none";
+            break;
+        case "SearchCard":
+            gameBox.style.display = "none";
+            cardBox.style.display = "block";
+            chatBox.style.display = "none";
+            break;
+        case "Chatbot":
+            gameBox.style.display = "none";
+            cardBox.style.display = "none";
+            chatBox.style.display = "block";
+            break;
+        default:
+            console.log("Whatdatmean");
+    }
 }
 
 function Redirect(url)

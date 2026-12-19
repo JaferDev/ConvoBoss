@@ -130,31 +130,7 @@
                         <p class="Subtitle" id="FollowingBox" onclick="ChangeFeed('Following')">Following</p>
                         <p class="Subtitle" id="FollowersBox" onclick="ChangeFeed('Followers')">Followers</p>
                     </div>
-                    <div id="PostsArea">
-                        <div class="Post">
-                                    <div class="PostHeader">
-                                        <img class="postPFP" src="uploads/b89efe45-6450-4a1e-9677-7409c3efda15.png" onclick="GoToProfile('j4hussain')">
-                                        <p class="postAuthor">j4hussain</p>
-                                    </div>  
-                                    <hr>
-                                    <div class="PostContent">
-                                        <p class="postTitle">6th6th6th</p>
-                                        <img class="postImg" id="postImg10005" src="">
-                                        <p class="postBody">6th6th6th6th6th6th</p>
-                                    </div>
-                                    <hr>
-                                    <div class="PostFooter">
-                                        <img class="postHeart" id="postLike10005" src="sprites/heartunfilled.png" onclick="ClickLike(10005)">
-                                        <img class="postRobot" id="postRobot10005" src="sprites/robot.png" onclick="Summarise(10005)">
-                                        <p class="Caption">6th</p>
-                                        <p class="postDate">0d</p>
-                                    </div>
-                                    <div class="Summary" id="summaryDiv10005">
-                                        <p class="Subtitle">Summary: </p>
-                                        <p class="Caption" id="postSummary10005">A concise post centered on the repeated phrase “6th,” appearing in the title, body, and description.</p>
-                                    </div>
-                                </div>
-                    </div>
+                    <div id="PostsArea"></div>
                 </div>
                 
                 <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="mainRightProfile">
@@ -174,6 +150,7 @@
                     <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
                     <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
                     <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
+                    <img class="Icon" src="sprites/game.png" title="Game Details" onclick="ChangePage('GamePage')">
                 </div>
 
                 <div id="ProfileContainer">
@@ -198,6 +175,7 @@
                     <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
                     <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
                     <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
+                    <img class="Icon" src="sprites/game.png" title="Game Details" onclick="ChangePage('GamePage')">
                 </div>
 
                 <div id="AboutContainer" class="PageContainer">
@@ -239,6 +217,7 @@
                     <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
                     <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
                     <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
+                    <img class="Icon" src="sprites/game.png" title="Game Details" onclick="ChangePage('GamePage')">
                 </div>
 
                 <div id="CreatePostContainer" class="PageContainer">
@@ -291,6 +270,7 @@
                     <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
                     <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
                     <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
+                    <img class="Icon" src="sprites/game.png" title="Game Details" onclick="ChangePage('GamePage')">
                 </div>
 
                 <div id="SettingsContainer" class="PageContainer">
@@ -336,6 +316,7 @@
                     <img class="Icon" src="sprites/about.png" title="About" onclick="ChangePage('AboutPage')">
                     <img class="Icon" src="sprites/search.png" title="Search" onclick="ChangePage('SearchPage')">
                     <img class="Icon" src="sprites/settings.png" title="Settings" onclick="ChangePage('SettingsPage')">
+                    <img class="Icon" src="sprites/game.png" title="Game Details" onclick="ChangePage('GamePage')">
                 </div>
 
                 <div id="SearchContainer" class="PageContainer">
@@ -369,6 +350,12 @@
                 </div>
 
                 <div id="CentreColumn">
+                    <div id="MainTabs" class="Tabs">
+                        <p class="Subtitle" id="GameBox" onclick="ChangeTab('SearchGame')">Search Games</p>
+                        <p class="Subtitle" id="CardBox" onclick="ChangeTab('SearchCard')">Search Cards</p>
+                        <p class="Subtitle" id="ChatBox" onclick="ChangeTab('Chatbot')">Chatbot</p>
+                    </div>
+
                     <div id="GameSearchContainer" class="PageContainer">
                         <p class="PageHead">SEARCH GAMES</p>
                         <div class="SearchBar">
@@ -379,6 +366,22 @@
                         <div class="SearchResults" id="GameSearchResults"></div>
                     </div>
                     
+                    <div id="CardSearchContainer" class="PageContainer">
+                        <p class="PageHead">SEARCH Cards</p>
+                        <div class="SearchBar">
+                            <input type="text" placeholder="Enter pokemon name (e.g. Charizard)" id="cardSearchInput">
+                            <img src="sprites/search.png" onclick="CardSearch()">
+                        </div>
+
+                        <div class="SearchResults" id="CardSearchResults"></div>
+                    </div>
+
+                    <div id="ChatbotContainer" class="PageContainer">
+                        <p class="PageHead">Game Chatbot</p>
+                        <div class="Chatbot">
+                            
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="gameRightProfile">

@@ -1,6 +1,3 @@
-import dns from 'dns';
-dns.setServers(['8.8.8.8', '8.8.4.4']);
-
 import dotenv from 'dotenv';
 import express from 'express';
 import expressSession from 'express-session';
@@ -35,13 +32,13 @@ app.post(`/M01087633/users`, (request, response) => {
     response.send({output: "User registered succesfully"});
 });
 
-//Search for one user using query M01087633/users/?username=j4hussain1
+//Search for one user using query M01087633/users/q?username=j4hussain1
 app.get("/M01087633/users/*", (request, response) => {
     for (let key in request.query)
     {
         let query;
-        if (key == "username") query = {username: request.query[key]};
-        else query = {username: {$regex: request.query[key]}};
+        if (key == "username") query = {username: request.query[key]}; //Find exact username
+        else query = {username: {$regex: request.query[key]}}; //Use regex to find users with substring
         console.log(query);
         database.Find("Users", query).then(x => {
             if (x === undefined || x.length == 0) response.send({error: true});
@@ -105,13 +102,13 @@ app.post("/M01087633/contents", (request, response) => {
     
 });
 
-//Search Posts using Tags
+//Search Posts using Tags (e.g. /M01087633/contents/q?postID=10004)
 app.get("/M01087633/contents/*", (request, response) => {
     for(let key in request.query)
     {
         let postQuery;
-        if (key == "user") postQuery = {user: request.query[key]};
-        else postQuery = {postID: Number(request.query[key])};
+        if (key == "user") postQuery = {user: request.query[key]}; //If searching by user
+        else postQuery = {postID: Number(request.query[key])}; //If searching by postID
         console.log("PostQuery: ", postQuery);
 
         database.Find("Posts", postQuery).then(queryPosts => {
@@ -270,6 +267,35 @@ app.post("/M01087633/summary", async (request, response) => {
     catch(err){console.log("Summarisation Error: ", err);}
 });
 
+//Generates summary
+app.post("/M01087633/chatbot", async (request, response) => {
+    //body = {messages: [{"role": "system", "content": "example input"}, {"next role"}]}
+    const body = request.body;
+    const messages = body.messages;
+    try{
+        const interaction = await axios.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            {
+                "model": "openai/gpt-oss-120b",
+                "messages": messages
+            }, 
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+                    'Content-Type': 'application/json'
+                }
+            }        
+        )
+
+        console.log(interaction);
+        console.log(Object.keys(interaction));
+        console.log(interaction.data);
+        console.log(Object.keys(interaction.data));
+        console.log(interaction.data.choices);
+    }
+    catch(err){console.log("Summarisation Error: ", err);}
+});
+
 app.get("/M01087633/searchgame/*", async (request, response) => {
     // games?query=game+name
     console.log(request.query);
@@ -282,6 +308,22 @@ app.get("/M01087633/searchgame/*", async (request, response) => {
         response.send({output: output.data.results});
     }
     catch(err) {console.log("SearchGame Error", err);}
+});
+
+app.get("/M01087633/searchcard/*", async(request, response) => {
+    //query = q?pokemon=charizard
+    const limit = 1;
+    const url = `https://cardtrack.com/api/v1/cards?q=${request.query.pokemon}&limit=${limit}`;
+    console.log(url);
+
+    try{
+        const output = await axios.get(url, {
+            headers: {Authorization: `Bearer ${process.env.CARDTRACKER_API_KEY}`}
+        });
+        console.log(output.data);
+        response.send({"output": output.data.cards});
+    }
+    catch(err) {console.log("Search Card Error: ", err);}
 });
 
 app.listen(8080, () => {console.log("Listening on http://localhost:8080")});

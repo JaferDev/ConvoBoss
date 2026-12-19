@@ -883,6 +883,16 @@ div#GameSearchContainer{
     width: 90%;
 }
 
+div#CardSearchContainer{
+    margin-left: 0;
+    width: 90%;
+}
+
+div#ChatbotContainer{
+    margin-left: 0;
+    width: 90%;
+}
+
 div.SearchGame{
     padding: 5px;
     display: flex;
@@ -933,4 +943,12 @@ div.SearchGame div{
     flex-direction: column;
     gap: 0;
     margin-top: 15px;
+}
+
+div.Chatbot{
+    width: 70%;
+    height: 70%;
+    border: 1px solid var(--neutral);
+    border-radius: 3px;
+    padding: 3%;
 }

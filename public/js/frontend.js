@@ -6,6 +6,7 @@ import { Searcher } from './modules/searchhandler.js';
 import { GetDocument } from './modules/storagehandler.js';
 import { SearchGame } from './modules/gamebrainhandler.js';
 import { SearchCard } from './modules/cardtrackerhandler.js';
+import { Chatbotter } from './modules/chatbothandler.js';
 
 class Page{
     /**
@@ -47,7 +48,8 @@ window.GameSearch = GameSearch;
 window.CardSearch = CardSearch;
 window.Redirect = Redirect;
 window.ChangeTab = ChangeTab;
-
+window.Chatbot = Chatbot;
+window.ConfirmLogout = ConfirmLogout;
 /**
  * 
  * @param {string} newPage - Name of page to go to
@@ -78,7 +80,7 @@ function DynamicPages(page)
     {
         case "MainPage":
             document.getElementById("PostsArea").innerHTML = "";
-            DisplayPosts(5);
+            DisplayPosts(10);
             DisplayRightProfile("mainRightProfile");
             break;
         case "ProfilePage":
@@ -86,7 +88,7 @@ function DynamicPages(page)
             document.getElementById("ProfilePostsContainer").innerHTML = "";
             ReadSession().then(loggedInUsername => {
                 DisplayProfile(loggedInUsername);
-                DisplayPosts(5, loggedInUsername, "ProfilePostsContainer", true, "Profile");
+                DisplayPosts(10, loggedInUsername, "ProfilePostsContainer", true, "Profile");
             });
             break;
         case "PostPage":
@@ -145,6 +147,17 @@ function AddListeners()
     gameSearchInputElement.addEventListener("keydown", function(event) {
         if (event.key == "Enter") GameSearch();
     });
+
+    //Search Cards
+    const cardSearchInputElement = document.getElementById("cardSearchInput");
+    cardSearchInputElement.addEventListener("keydown", function(event) {
+        if (event.key == "Enter") CardSearch();
+    });
+    
+    const chatbotInputElement = document.getElementById("chatbotInput");
+    chatbotInputElement.addEventListener("keydown", function(event) {
+        if (event.key == "Enter") Chatbot();
+    });
 }
 
 function Register()
@@ -191,8 +204,11 @@ function DisplayRightProfile(pageId)
             const user = users.users[0];
             console.log(user);
             document.getElementById(pageId).innerHTML = `
-            <img src="uploads/${user.pfp}" class="Icon">
-            <p class="Subtitle">${loggedInUsername}</p>`;
+            <div onclick="ChangePage('ProfilePage')">
+                <img src="uploads/${user.pfp}" class="Icon">
+                <p class="Subtitle">${loggedInUsername}</p>
+            </div>
+            <button class="hlink" id="logout${pageId}" onclick="ConfirmLogout('${pageId}')">Log Out</button>`;
         });
     });
 }
@@ -227,7 +243,7 @@ function GoToProfile(username)
     document.getElementById("ProfilePostsContainer").innerHTML = "";
     
     DisplayProfile(username);
-    DisplayPosts(5, username, "ProfilePostsContainer", false, "Profile");
+    DisplayPosts(10, username, "ProfilePostsContainer", false, "Profile");
     DisplayRightProfile("profileRightProfile");
 }
 
@@ -263,15 +279,15 @@ function ChangeFeed(feedType)
     {
         case "For You":
             DisplayFeedChange(boxes, 0);
-            DisplayPosts(5);
+            DisplayPosts(10);
             break;
         case "Following":
             DisplayFeedChange(boxes, 1);
-            DisplayPosts(5, "", "PostsArea", false, "Following");
+            DisplayPosts(10, "", "PostsArea", false, "Following");
             break;
         case "Followers":
             DisplayFeedChange(boxes, 2);
-            DisplayPosts(5, "", "PostsArea", false, "Followers");
+            DisplayPosts(10, "", "PostsArea", false, "Followers");
             break;
         default:
             console.log("Whatdatmean");
@@ -332,4 +348,19 @@ function ChangeTab(tabName)
 function Redirect(url)
 {
     window.open(url);
+}
+
+function Chatbot()
+{
+    const userPrompt = document.getElementById("chatbotInput").value;
+    Chatbotter(userPrompt, "chatboutOutput");
+}
+
+function ConfirmLogout(pageID)
+{
+    console.log("id: ", pageID);
+    const logoutBtn = document.getElementById(`logout${pageID}`);
+    console.log(logoutBtn);
+    logoutBtn.innerHTML = "Confirm Logout";
+    logoutBtn.onclick = () => { ChangePage('LoginPage', true);};
 }

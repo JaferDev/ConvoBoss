@@ -56,6 +56,22 @@ async function DeleteWebService(path, value, key)
     catch(err) {console.log(err);}
 }
 
+async function PatchWebService(path, value, key)
+{
+    try{
+        const response = await fetch(`/M01087633/${path}`, {
+            method: "PATCH",
+            headers: { "Content-type": "application/json" },
+            body: JSON.stringify(value)
+        });
+
+        if (!response.ok) return;
+        const responseData = await response.json();
+        return responseData[key];
+    }
+    catch(err) {console.log(err);}
+}
+
 async function FileUpload(file)
 {
     try{
@@ -78,4 +94,4 @@ async function FileUpload(file)
     catch(err) {console.log(err);}
 }
 
-export { GetDocument, PostWebService, GetWebService, DeleteWebService, FileUpload };
+export { GetDocument, PostWebService, GetWebService, DeleteWebService, FileUpload, PatchWebService };

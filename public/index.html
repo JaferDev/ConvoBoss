@@ -133,7 +133,7 @@
                     <div id="PostsArea"></div>
                 </div>
                 
-                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="mainRightProfile">
+                <div class="RightProfile" id="mainRightProfile">
                     <img src="sprites/profile.png" class="Icon">
                     <p class="Subtitle">j4hussain1</p>
                 </div>
@@ -158,7 +158,7 @@
                     <div id="ProfilePostsContainer"></div>
                 </div>
 
-                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="profileRightProfile">
+                <div class="RightProfile" id="profileRightProfile">
                     <img src="sprites/profile.png" class="Icon">
                     <p class="Subtitle">j4hussain1</p>
                 </div>
@@ -233,7 +233,7 @@
                         <div class="InputArea" id="postBody">
                             <p>Body: </p>
                             <textarea id="createPostBody" placeholder="Body..." name="Body"rows="4" cols="50"></textarea>
-                            <span id="bodyCnt" class="Caption">100/1024</span>
+                            <span id="bodyCnt" class="Caption">0/1024</span>
                         </div>
                         <p class="Hidden" id="errorcreatePostBody"></p> 
 
@@ -275,30 +275,11 @@
 
                 <div id="SettingsContainer" class="PageContainer">
                     <p class="PageHead">Settings</p>  
-                    <div class="InputArea">
-                        <p>Change Profile Pic: </p>
-                        <input id="settingsProfilePic" type="file" name="Pfp" accept="image/*">
-                    </div>
-                    <p class="Hidden" id="errorsettingsProfilePic"></p>
-
-                    <div class="InputArea">
-                        <p>Change Email: </p>
-                        <input type="email" placeholder="Email" id="settingsEmail">
-                    </div>            
-                    <p class="Hidden" id="errorsettingsEmail"></p>
-
-                    <div class="InputArea">
-                        <p>Change Password: </p>
-                        <input type="password" placeholder="Password" id="settingsPassword">
-                    </div>            
-                    <p class="Hidden" id="errorsettingsPassword"></p>
-
+                    <br><br>
                     <button class="ToggleLight" onclick="ToggleMode()" id="toggleMode">Toggle Light Mode</button>
-
-                    <button class="LongButton" onclick="ChangeProfile()">Save Changes</button>
                 </div>
                 
-                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="settingsRightProfile">
+                <div class="RightProfile" id="settingsRightProfile">
                     <img src="sprites/profile.png" class="Icon">
                     <p class="Subtitle">j4hussain1</p>
                 </div>
@@ -329,7 +310,7 @@
                     <div id="SearchResults"></div>
                 </div>
 
-                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="searchRightProfile">
+                <div class="RightProfile" id="searchRightProfile">
                     <img src="sprites/profile.png" class="Icon">
                     <p class="Subtitle">j4hussain1</p>
             </div>
@@ -379,12 +360,21 @@
                     <div id="ChatbotContainer" class="PageContainer">
                         <p class="PageHead">Game Chatbot</p>
                         <div class="Chatbot">
-                            
+                            <div class="InputArea">
+                                <p>Enter a prompt: </p>
+                                <input type="text" id="chatbotInput" maxlength="500" placeholder="(E.g.: What's Elden Ring?)">
+                            </div>
+                            <button class="LongButton" onclick="Chatbot()">Prompt</button>
+
+                            <div class="ChatbotOutput">
+                                <img src="sprites/robot.png">
+                                <p class="Subtitle" id="chatboutOutput">Ask me any game-related question and I shall answer</p>
+                            </div>
                         </div>
                     </div>
                 </div>
                 
-                <div class="RightProfile" onclick="ChangePage('ProfilePage')" id="gameRightProfile">
+                <div class="RightProfile" id="gameRightProfile">
                     <img src="sprites/profile.png" class="Icon">
                     <p class="Subtitle">j4hussain1</p>
                 </div>

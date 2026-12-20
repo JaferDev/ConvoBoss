@@ -1,5 +1,5 @@
 import { User } from "./data.js";
-import { GetDocument, PostWebService } from "./storagehandler.js";
+import { GetDocument, PatchWebService, PostWebService } from "./storagehandler.js";
 import { StartSession, ReadSession } from "./sessionhandler.js";
 import { CreatePost } from "./posthandler.js";
 
@@ -239,12 +239,12 @@ function ChangeProfile(profilePic, email, password)
     if (email !== " ") 
     {
         ValidateForm([emailField], "Email Changed");
-        PostWebService("user", {$set: {"email": email}}, "output");
+        PatchWebService("user", {$set: {"email": email}}, "output");
     }
     if (password !== " ") 
     {
         ValidateForm([passwordField], "Password Changed"); 
-        PostWebService("user", {$set: {"password": password}}, "output");
+        PatchWebService("user", {$set: {"password": password}}, "output");
     }
 }
 

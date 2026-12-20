@@ -47,15 +47,6 @@ app.get("/M01087633/users/*", (request, response) => {
     }
 });
 
-//Update one user
-app.post("/M01087633/user", (request, response) => {
-    //Body: {updateKey: updateValue}
-    const body = request.body;
-    console.log("User Body: ",body);
-    database.Update("users", {username: request.session.username}, body);
-    response.send({output: "Updated!"});
-});
-
 //Validates user by checking if username exists in Users Collection and checks is password input is equal to user's password
 app.post(`/M01087633/login`, (request, response) => {
     //Input of form {username: "xyz"}
@@ -239,6 +230,8 @@ app.post("/M01087633/upload", (request, response) => {
     });
 });
 
+//API and AI Integration
+
 //Generates summary
 app.post("/M01087633/summary", async (request, response) => {
     //{text: (postTitle + \n + postBody + \n + postDesc)}
@@ -269,15 +262,15 @@ app.post("/M01087633/summary", async (request, response) => {
 
 //Generates summary
 app.post("/M01087633/chatbot", async (request, response) => {
-    //body = {messages: [{"role": "system", "content": "example input"}, {"next role"}]}
+    //{prompt: "Tell me about smthn"}
     const body = request.body;
-    const messages = body.messages;
+    console.log(body);
     try{
         const interaction = await axios.post(
-            "https://api.groq.com/openai/v1/chat/completions",
+            "https://api.groq.com/openai/v1/responses",
             {
                 "model": "openai/gpt-oss-120b",
-                "messages": messages
+                "input": `${body.prompt}. Answer within 100 words. Reply in HTML markdown form. Do not use asterisks or dashes. Output will contain only the html markdown code and nothing else`
             }, 
             {
                 headers: {
@@ -285,15 +278,15 @@ app.post("/M01087633/chatbot", async (request, response) => {
                     'Content-Type': 'application/json'
                 }
             }        
+
         )
 
-        console.log(interaction);
-        console.log(Object.keys(interaction));
-        console.log(interaction.data);
-        console.log(Object.keys(interaction.data));
-        console.log(interaction.data.choices);
+        const output = interaction.data.output[1].content[0].text;
+        console.log(output);
+        if (output === undefined) response.send({body: "ERROR"});
+        else response.send({body: output});
     }
-    catch(err){console.log("Summarisation Error: ", err);}
+    catch(err){console.log("Chatbot Error: ", err);}
 });
 
 app.get("/M01087633/searchgame/*", async (request, response) => {

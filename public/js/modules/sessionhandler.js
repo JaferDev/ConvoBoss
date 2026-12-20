@@ -25,7 +25,7 @@ async function ReadSession()
         if (!response.ok) return;
 
         const responseData = await response.json();
-        if (responseData.login) return await responseData.username;
+        if (responseData.login) return responseData.username;
         else return false;
     }
     catch(err) {console.log("Error" + err);}

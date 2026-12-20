@@ -52,12 +52,16 @@ app.post(`/M01087633/login`, (request, response) => {
     //Input of form {username: "xyz"}
     const userLogin = request.body;
     let user;
+    
     database.Find("Users", {username: userLogin.username}).then(x => {
         user = x[0]; 
         if (user !== undefined)
         {
+            console.log(user.username);
             request.session.username = user.username;
-            response.send({username: true});
+            request.session.save();
+            response.send({username: request.session.username});
+            console.log("Post Session: ", request.session);
         }
         else response.send({username: false});
     });
@@ -65,9 +69,10 @@ app.post(`/M01087633/login`, (request, response) => {
 
 //Checks if Logged In
 app.get(`/M01087633/login`, (request, response) => {
+    console.log("GET", request.session);
     if (!("username" in request.session)) response.send({login: false});
     else response.send({login: true, username: request.session.username});
-});
+}); 
 
 //Logout
 app.delete(`/M01087633/login`, (request, response) => {
@@ -83,17 +88,18 @@ app.delete(`/M01087633/login`, (request, response) => {
 
 //Create Post
 app.post("/M01087633/contents", (request, response) => {
+    //if (!request.session.username) {console.log(request.session);response.send({loggedIn: false}); return;}
     const newPost = request.body;
     database.Find("Posts").then(posts => {
         newPost.postID = 10000 + posts.length;
         database.InsertOne("Posts", newPost)
         response.send({output: "Successfuly added"});
     });
-    
 });
 
 //Search Posts using Tags (e.g. /M01087633/contents/q?postID=10004)
 app.get("/M01087633/contents/*", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     for(let key in request.query)
     {
         let postQuery;
@@ -110,6 +116,7 @@ app.get("/M01087633/contents/*", (request, response) => {
 
 //Follow Other User
 app.post("/M01087633/follow", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     //body = {user: loggedInUser, postUsername: username}
     const body = request.body;
 
@@ -127,6 +134,7 @@ app.post("/M01087633/follow", (request, response) => {
 
 //Unfollow a User
 app.delete("/M01087633/follow", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     //body = {user: loggedInUser, postUsername: username}
     const body = request.body;
 
@@ -144,6 +152,7 @@ app.delete("/M01087633/follow", (request, response) => {
     
 // Like or unlike post (/M01087633/like)
 app.post("/M01087633/like", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     const likedPostID = request.body.id;
     database.Find("Posts", {postID: likedPostID}).then(posts => {
         const post = posts[0];
@@ -161,6 +170,7 @@ app.post("/M01087633/like", (request, response) => {
 
 ///To get if post is liked: M01087633/like/q?postID=10001
 app.get("/M01087633/like/*", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     for (let key in request.query)
     {
         database.Find("Posts", request.query).then(post => {
@@ -173,6 +183,7 @@ app.get("/M01087633/like/*", (request, response) => {
 
 //Get For You Page
 app.get("/M01087633/foryou", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     let forYouPosts;
     database.Find("Posts", {user: {$ne: request.session.username}}).then(forYouPosts => {
          response.send({posts: forYouPosts});
@@ -180,6 +191,7 @@ app.get("/M01087633/foryou", (request, response) => {
 });
 
 app.post("/M01087633/view", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     //{postID: 10002} (example)
     const body = request.body;
     database.Update("Posts", body, {$push: {views: request.session.username}});
@@ -188,6 +200,7 @@ app.post("/M01087633/view", (request, response) => {
 
 //Get Following Page (feed)
 app.get("/M01087633/feed", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     database.Find("Users", {username: request.session.username}).then(users => {
         const loggedInUser = users[0];
         const following = loggedInUser.following;
@@ -198,7 +211,9 @@ app.get("/M01087633/feed", (request, response) => {
 });
 
 app.get("/M01087633/followers", (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     database.Find("Users", {username: request.session.username}).then(users => {
+        console.log(request.session.username);
         const loggedInUser = users[0];
         const followers = loggedInUser.followers;
         database.Find("Posts", {user: {$in: followers}}).then(feedPosts => { 
@@ -209,11 +224,13 @@ app.get("/M01087633/followers", (request, response) => {
 
 //Uploads a file into /public/uploads
 app.post("/M01087633/upload", (request, response) => {
+    //Assigns request.files.fileUpload to {}
     const uploadFile = Object.assign({}, request.files)["fileUpload"];
+    console.log("UPLOADED FILE", uploadFile);
     if (uploadFile === undefined) {response.send({fileName: ""}); return;}
 
     const uniqueName = v4() + uploadFile.name.substring(uploadFile.name.indexOf('.'), uploadFile.name.length);
-    
+    console.log("NEW NAME: ", uniqueName);
     uploadFile.mv('./public/uploads/' + uniqueName, (err) => {
         if (err) response.send({error: true});
         else response.send({error: false, fileName: uniqueName});
@@ -224,6 +241,7 @@ app.post("/M01087633/upload", (request, response) => {
 
 //Generates summary
 app.post("/M01087633/summary", async (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     //{text: (postTitle + \n + postBody + \n + postDesc)}
     const body = request.body;
 
@@ -251,6 +269,7 @@ app.post("/M01087633/summary", async (request, response) => {
 
 //Generates summary
 app.post("/M01087633/chatbot", async (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     //{prompt: "Tell me about smthn"}
     const body = request.body;
     console.log(body);
@@ -278,6 +297,7 @@ app.post("/M01087633/chatbot", async (request, response) => {
 });
 
 app.get("/M01087633/searchgame/*", async (request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     // games?query=game+name
     const url = `https://api.gamebrain.co/v1/games?query=${request.query.query}&sort=computed_rating&sort-order=desc`;
     console.log(url);
@@ -291,6 +311,7 @@ app.get("/M01087633/searchgame/*", async (request, response) => {
 });
 
 app.get("/M01087633/searchcard/*", async(request, response) => {
+    //if (!request.session.username) {response.send({loggedIn: false}); return;}
     //query = q?pokemon=charizard
     const limit = 1;
     const url = `https://cardtrack.com/api/v1/cards?q=${request.query.pokemon}&limit=${limit}`;

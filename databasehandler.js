@@ -24,7 +24,6 @@ class Database
     {
         try
         {
-            console.log("Query", query);
             const collection = this.#database.collection(collectionName);
             const results = await collection.find(query, options).toArray();
             return await results;
@@ -37,7 +36,6 @@ class Database
         try{
             const collection = this.#database.collection(collectionName);
             const result = await collection.insertOne(record);
-            console.log(result);
         }
         catch(err) {console.log("Error", err);}
     }
@@ -46,7 +44,6 @@ class Database
     {
         const collection = this.#database.collection(collectionName);
         const result = await collection.insertMany(records);
-        console.log(result);
     }
 
     /**
@@ -62,7 +59,6 @@ class Database
         try
         {
             const result = await collection.replaceOne(query, record);
-            console.log(result);
         }
 
         catch(err) {console.log(`Failed ${err}`);}
@@ -77,10 +73,8 @@ class Database
     async Update(collectionName, searchQuery, changeQuery)
     {
         try{
-            console.log(searchQuery, changeQuery);
             const collection = this.#database.collection(collectionName);
             const result = await collection.updateOne(searchQuery, changeQuery);
-            console.log(result);
         }   
         catch(err){console.log("UPDATE: ", err);}
     }
@@ -89,7 +83,6 @@ class Database
     {
         const collection = this.#database.collection(collectionName);
         const result = await collection.deleteOne(searchQuery);
-        console.log("Delete Result: ", result, searchQuery);
     }
 
     #CreateConnectionURI()

@@ -91,6 +91,7 @@ async function RegisterValidation(email, username, fullName, dob, password, conf
                                                                     "Password must contain at least one special character": CheckSpecialChars(password),
                                                                     "Password must contain at least one capital letter": /[A-Z]/.test(password),
                                                                     "Password must contain at least one small letter": /[a-z]/.test(password),
+                                                                    "Password must contain at least one number": /[0-9]/.test(password),
                                                                     "Password cannot be more than 16 characters": password.length < 17,}, "password");
             
             const confirmPasswordField = new Field("Confirm Password", confirmPassword, { "Confirm password should have the same value as password": confirmPassword == password}, "confirmPassword");

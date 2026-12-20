@@ -1,5 +1,5 @@
 import { GetDocument } from "./storagehandler.js";
-
+import { GetPostsCnt } from "./profilehandler.js";
 /**
  * Searches for user if given a searchPrompt: str
  */
@@ -29,19 +29,19 @@ class Searcher
             let htmlCode = "";
 
             resultUsers.forEach(user => {
-                console.log(user);
-                htmlCode += `<div class="SearchProfile" onclick="GoToProfile('${user.username}')">
+                GetPostsCnt(user.username).then(postsCnt => {
+                    htmlCode += `<div class="SearchProfile" onclick="GoToProfile('${user.username}')">
                                 <img src="uploads/${user.pfp}">
                                 <p class="Title">${user.username}</p>
                                 <div>
-                                    <p class="Caption">${user.posts.length} posts</p>
+                                    <p class="Caption">${postsCnt} posts</p>
                                     <p class="Caption">${user.followers.length} followers</p>
                                     <p class="Caption">${user.following.length} following</p>
                                 </div>        
                             </div>`;
-            });
-
-            searchResultsElement.innerHTML = htmlCode;
+                    searchResultsElement.innerHTML = htmlCode;
+                });          
+            });            
         });
     }
 }

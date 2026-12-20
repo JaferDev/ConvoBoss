@@ -1,4 +1,4 @@
-import {RegisterValidation, LoginValidation, EnterPost, ChangeProfile } from './modules/inputvalidation.js';
+import {RegisterValidation, LoginValidation, EnterPost } from './modules/inputvalidation.js';
 import { DisplayPosts, ClickFollow, ClickLike, CheckCharCount, Summarise } from './modules/posthandler.js';
 import { DeleteSession, ReadSession } from './modules/sessionhandler.js';
 import { DisplayProfile } from './modules/profilehandler.js';
@@ -9,7 +9,7 @@ import { SearchCard } from './modules/cardtrackerhandler.js';
 import { Chatbotter } from './modules/chatbothandler.js';
 
 class Page{
-    /**
+    /**Creates a page element
      * @param {string} id 
      */
     constructor(id)
@@ -19,6 +19,7 @@ class Page{
     }
 }
 
+//Initialising the different pages with their IDs
 const loginPage = new Page("Login");
 const registerPage = new Page("Register");
 const mainPage = new Page("Main");
@@ -31,6 +32,7 @@ const gamePage = new Page("Game");
 
 let pages = [ loginPage, registerPage, mainPage, profilePage, aboutPage, postPage, settingsPage, searchPage, gamePage ];
 
+//Various functions called in index.html using HTML events like onclick
 window.onload = Init;
 window.Register = Register;
 window.ChangePage = ChangePage;
@@ -41,7 +43,6 @@ window.ClickLike = ClickLike;
 window.ToggleMode = ToggleMode;
 window.GoToProfile = GoToProfile;
 window.SearchUser = SearchUser;
-window.ChangeProfile = AttemptChangingProfile;
 window.ChangeFeed = ChangeFeed;
 window.Summarise = Summarise;
 window.GameSearch = GameSearch;
@@ -74,6 +75,10 @@ function ChangePage(pageName, logout = false)
     if (logout) DeleteSession();
 }
 
+/**
+ * Unique operations for each page
+ * @param {Page} page 
+ */
 function DynamicPages(page)
 {
     switch(page.id)
@@ -114,6 +119,7 @@ function DynamicPages(page)
     }
 }
 
+/**Gets matching Page from pageName */
 function GetPage(pageName)
 {
     let pageFound;
@@ -126,7 +132,7 @@ function GetPage(pageName)
 
 function Init()
 {
-    IsLoggedIn().then(loggedIn => {
+    ReadSession().then(loggedIn => {
         if (loggedIn) ChangePage("MainPage");
         else ChangePage('LoginPage');
     })
@@ -134,6 +140,7 @@ function Init()
     AddListeners();
 }
 
+/**Adds eventListeners for various html elements in index.html */
 function AddListeners()
 {
     //Search
@@ -160,6 +167,7 @@ function AddListeners()
     });
 }
 
+/**Gets registration data and passes that to RegisterValidation */
 function Register()
 {
     const email = document.getElementById("email").value;
@@ -176,6 +184,7 @@ function Register()
     });
 }
 
+/**Gets login data and passes that to LoginValidation */
 function Login()
 {
     const username = document.getElementById("loginUsername").value;
@@ -186,6 +195,7 @@ function Login()
     });
 }
 
+/**Gets post data and passes that to EnterPost */
 function CreatePost()
 {
     const title = document.getElementById("createPostTitle").value;
@@ -196,13 +206,41 @@ function CreatePost()
     EnterPost(title, body, img, desc);
 }
 
+/** Gets user input for chatbot and calls Chatbotter */
+function Chatbot()
+{
+    const userPrompt = document.getElementById("chatbotInput").value;
+    Chatbotter(userPrompt, "chatboutOutput");
+}
+
+/** Gets user input for searching and calls Searcher.DisplaySearchResults */
+function SearchUser()
+{
+    const searchInputElement = document.getElementById("searchInput");
+    new Searcher(searchInputElement.value).DisplaySearchResults();
+}
+
+
+/** Gets user input for game search and calls SearchGame */
+function GameSearch()
+{
+    const userInput = document.getElementById("gameSearchInput").value;
+    SearchGame(userInput, "GameSearchResults");
+}
+
+/** Gets user input for card search and calls SearchCard */
+function CardSearch()
+{
+    const userInput = document.getElementById("cardSearchInput").value;
+    SearchCard(userInput, "CardSearchResults");
+}
+
+/** Displays the right sidebar profile for each page using pageId */
 function DisplayRightProfile(pageId)
 {
-    console.log(pageId);
     ReadSession().then(loggedInUsername => {
         GetDocument("users", loggedInUsername, "username").then(users => {
             const user = users.users[0];
-            console.log(user);
             document.getElementById(pageId).innerHTML = `
             <div onclick="ChangePage('ProfilePage')">
                 <img src="uploads/${user.pfp}" class="Icon">
@@ -213,6 +251,7 @@ function DisplayRightProfile(pageId)
     });
 }
 
+/**Switches between light and dark mode */
 function ToggleMode()
 {
     //Array of names of dark mode variables
@@ -233,6 +272,7 @@ function ToggleMode()
     }
 }
 
+/** Goes to user other than loggedInUser's profile and displays 10 posts */
 function GoToProfile(username)
 {
     pages.forEach(page => {
@@ -247,30 +287,7 @@ function GoToProfile(username)
     DisplayRightProfile("profileRightProfile");
 }
 
-async function IsLoggedIn()
-{
-    try{
-        return await ReadSession().then(x => {
-            return x;
-        })
-    }
-    catch(err) {console.log("IsLoggedIn ERROR: ", err);}
-}
-
-function SearchUser()
-{
-    const searchInputElement = document.getElementById("searchInput");
-    new Searcher(searchInputElement.value).DisplaySearchResults();
-}
-
-function AttemptChangingProfile()
-{
-    const profilePic = document.getElementById("settingsProfilePic");
-    const email = document.getElementById("settingsEmail").value;
-    const password = document.getElementById("settingsPassword").value;
-    ChangeProfile(profilePic, email, password);
-}
-
+/** Changes feed and updates selected box to reflect that */
 function ChangeFeed(feedType)
 {
     const boxes = ["ForYouBox", "FollowingBox", "FollowersBox"]
@@ -294,6 +311,7 @@ function ChangeFeed(feedType)
     }
 }
 
+/** Displays change in feed by changing CSS from normal to hover effect (increased letter spacing and lighter bg) */
 function DisplayFeedChange(ids, index)
 {
     ids.forEach(id => {
@@ -306,18 +324,7 @@ function DisplayFeedChange(ids, index)
     box.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
 }
 
-function GameSearch()
-{
-    const userInput = document.getElementById("gameSearchInput").value;
-    SearchGame(userInput, "GameSearchResults");
-}
-
-function CardSearch()
-{
-    const userInput = document.getElementById("cardSearchInput").value;
-    SearchCard(userInput, "CardSearchResults");
-}
-
+/** Changes tab based on user input and displays correct container */
 function ChangeTab(tabName)
 {
     const gameBox = document.getElementById("GameSearchContainer");
@@ -345,22 +352,15 @@ function ChangeTab(tabName)
     }
 }
 
+/** Redirects user by opening new tab */
 function Redirect(url)
 {
     window.open(url);
 }
 
-function Chatbot()
-{
-    const userPrompt = document.getElementById("chatbotInput").value;
-    Chatbotter(userPrompt, "chatboutOutput");
-}
-
 function ConfirmLogout(pageID)
 {
-    console.log("id: ", pageID);
     const logoutBtn = document.getElementById(`logout${pageID}`);
-    console.log(logoutBtn);
     logoutBtn.innerHTML = "Confirm Logout";
     logoutBtn.onclick = () => { ChangePage('LoginPage', true);};
 }

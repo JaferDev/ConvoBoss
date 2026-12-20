@@ -2,7 +2,6 @@
 async function GetDocument(document, idValue, id, queryString = "q")
 {
     try{
-        console.log(`/M01087633/${document}/${queryString}?${id}=${idValue}`);
         const response = await fetch(`/M01087633/${document}/q?${id}=${idValue}`);
         if (!response.ok) return;
 
@@ -12,6 +11,7 @@ async function GetDocument(document, idValue, id, queryString = "q")
     catch(err) {console.log(err);}
 }
 
+/** Gets web service /M01087633/path and returns the response.key */
 async function GetWebService(path, key)
 {
     try{
@@ -24,6 +24,13 @@ async function GetWebService(path, key)
     catch(err){console.log(path, err);}
 }
 
+/**
+ * Posts a web service /M01087633/path with body value
+ * @param {string} path 
+ * @param {any} value 
+ * @param {string} key 
+ * @returns response.key
+ */
 async function PostWebService(path, value, key)
 {
     try{
@@ -40,6 +47,13 @@ async function PostWebService(path, value, key)
     catch(err) {console.log(err);}
 }
 
+/**
+ * Deletes a web service /M01087633/path with body value
+ * @param {string} path 
+ * @param {any} value 
+ * @param {string} key 
+ * @returns response.key
+ */
 async function DeleteWebService(path, value, key)
 {
     try{
@@ -56,22 +70,11 @@ async function DeleteWebService(path, value, key)
     catch(err) {console.log(err);}
 }
 
-async function PatchWebService(path, value, key)
-{
-    try{
-        const response = await fetch(`/M01087633/${path}`, {
-            method: "PATCH",
-            headers: { "Content-type": "application/json" },
-            body: JSON.stringify(value)
-        });
-
-        if (!response.ok) return;
-        const responseData = await response.json();
-        return responseData[key];
-    }
-    catch(err) {console.log(err);}
-}
-
+/**
+ * Post: /M01087633/upload with body file 
+ * @param {File} file 
+ * @returns 
+ */
 async function FileUpload(file)
 {
     try{
@@ -79,12 +82,12 @@ async function FileUpload(file)
 
         const fileData = new FormData();
         fileData.append("fileUpload", file);
-        console.log("File Data: ",fileData);
+
         const response = await fetch(`/M01087633/upload`, {
             method: "POST",
             body: fileData
         });
-        console.log("response: ",response);
+
         if (!response.ok) return;
         const responseData = await response.json();
 
@@ -94,4 +97,4 @@ async function FileUpload(file)
     catch(err) {console.log(err);}
 }
 
-export { GetDocument, PostWebService, GetWebService, DeleteWebService, FileUpload, PatchWebService };
+export { GetDocument, PostWebService, GetWebService, DeleteWebService, FileUpload };

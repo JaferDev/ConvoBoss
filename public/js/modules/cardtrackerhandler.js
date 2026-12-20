@@ -1,17 +1,19 @@
 import { GetDocument } from "./storagehandler.js";
 
+/**
+ * Takes user input and displays 1 card which best matches user input
+ * @param {string} userInput 
+ * @param {string} id 
+ */
 function SearchCard(userInput, id)
-{//query = q?pokemon=charizard
-    console.log("Card Searching Start");
+{
     const pokemonName = userInput.replace(/ /g, "+");
     let htmlCode = "";
     const containerElement = document.getElementById(id);
     containerElement.innerHTML = "";
     GetDocument("searchcard", pokemonName, "pokemon", "q").then(output => {
         const cards = output.output;
-        console.log(cards);
         cards.forEach(card => {
-            console.log(card);
             htmlCode += `<div class="SearchGame" onclick="Redirect('${card.url}')">
                                 <p class="Title">${card.name}</p>
                                 <div>

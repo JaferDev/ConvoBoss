@@ -7,6 +7,7 @@ import axios from 'axios';
 import { v4 } from 'uuid';
 import { Database } from './databasehandler.js';
 
+//Get secret API keys and database username and password
 dotenv.config();
 const app = express();
 const database = new Database(process.env.DB_USER, process.env.DB_PASSWORD, "ConvoBoss");
@@ -39,7 +40,6 @@ app.get("/M01087633/users/*", (request, response) => {
         let query;
         if (key == "username") query = {username: request.query[key]}; //Find exact username
         else query = {username: {$regex: request.query[key]}}; //Use regex to find users with substring
-        console.log(query);
         database.Find("Users", query).then(x => {
             if (x === undefined || x.length == 0) response.send({error: true});
             else response.send({users: x, error: false});
@@ -87,7 +87,6 @@ app.post("/M01087633/contents", (request, response) => {
     database.Find("Posts").then(posts => {
         newPost.postID = 10000 + posts.length;
         database.InsertOne("Posts", newPost)
-        database.Update("Posts", {username: newPost.user}, {$push: {posts: newPost.postID}});
         response.send({output: "Successfuly added"});
     });
     
@@ -100,7 +99,6 @@ app.get("/M01087633/contents/*", (request, response) => {
         let postQuery;
         if (key == "user") postQuery = {user: request.query[key]}; //If searching by user
         else postQuery = {postID: Number(request.query[key])}; //If searching by postID
-        console.log("PostQuery: ", postQuery);
 
         database.Find("Posts", postQuery).then(queryPosts => {
             console.log(queryPosts);
@@ -110,22 +108,17 @@ app.get("/M01087633/contents/*", (request, response) => {
     }
 });
 
-app.delete("/M01087633/contents", (request, response) =>{
-    const body = request.body;
-    database.DeleteOne("posts", body);
-});
-
 //Follow Other User
 app.post("/M01087633/follow", (request, response) => {
     //body = {user: loggedInUser, postUsername: username}
     const body = request.body;
-    console.log(body);
+
     const loggedInUser = body.user;
     const postUser = body.postUserObj;
 
     loggedInUser.following.push(postUser.username);
     postUser.followers.push(loggedInUser.username);
-    console.log(loggedInUser, postUser);
+
     database.Update("Users", {username: loggedInUser.username}, {$set: {following: loggedInUser.following}});
     database.Update("Users", {username: postUser.username}, {$set: {followers: postUser.followers}});
 
@@ -136,13 +129,13 @@ app.post("/M01087633/follow", (request, response) => {
 app.delete("/M01087633/follow", (request, response) => {
     //body = {user: loggedInUser, postUsername: username}
     const body = request.body;
-    console.log("Body:", body);
+
     const loggedInUser = body.user;
     const postUser = body.postUserObj;
 
     const newFollowing = loggedInUser.following.filter(user => user != postUser.username);
     const newFollowers = postUser.followers.filter(user => user != loggedInUser.username);
-    console.log(newFollowers, newFollowing);
+
     database.Update("Users", {username: loggedInUser.username}, {$set: {following: newFollowing}});
     database.Update("Users", {username: postUser.username}, {$set: {followers: newFollowers}});
     
@@ -153,9 +146,7 @@ app.delete("/M01087633/follow", (request, response) => {
 app.post("/M01087633/like", (request, response) => {
     const likedPostID = request.body.id;
     database.Find("Posts", {postID: likedPostID}).then(posts => {
-        console.log(likedPostID);
         const post = posts[0];
-        console.log("Post: ",post);
         if (post.likes.includes(request.session.username)) {
             response.send({liked: false})
             post.likes = post.likes.filter(username => username != request.session.username);
@@ -216,13 +207,12 @@ app.get("/M01087633/followers", (request, response) => {
     });
 });
 
+//Uploads a file into /public/uploads
 app.post("/M01087633/upload", (request, response) => {
     const uploadFile = Object.assign({}, request.files)["fileUpload"];
     if (uploadFile === undefined) {response.send({fileName: ""}); return;}
-    console.log(Object.keys(uploadFile));
-    console.log(typeof uploadFile.name);
+
     const uniqueName = v4() + uploadFile.name.substring(uploadFile.name.indexOf('.'), uploadFile.name.length);
-    console.log("UploadFile: ", uploadFile.name, uniqueName);
     
     uploadFile.mv('./public/uploads/' + uniqueName, (err) => {
         if (err) response.send({error: true});
@@ -253,7 +243,6 @@ app.post("/M01087633/summary", async (request, response) => {
         )
 
         const output = interaction.data.output[1].content[0].text;
-        console.log(output);
         if (output === undefined) response.send({body: "ERROR"});
         else response.send({body: output});
     }
@@ -282,7 +271,6 @@ app.post("/M01087633/chatbot", async (request, response) => {
         )
 
         const output = interaction.data.output[1].content[0].text;
-        console.log(output);
         if (output === undefined) response.send({body: "ERROR"});
         else response.send({body: output});
     }
@@ -291,7 +279,6 @@ app.post("/M01087633/chatbot", async (request, response) => {
 
 app.get("/M01087633/searchgame/*", async (request, response) => {
     // games?query=game+name
-    console.log(request.query);
     const url = `https://api.gamebrain.co/v1/games?query=${request.query.query}&sort=computed_rating&sort-order=desc`;
     console.log(url);
     try{
@@ -307,7 +294,6 @@ app.get("/M01087633/searchcard/*", async(request, response) => {
     //query = q?pokemon=charizard
     const limit = 1;
     const url = `https://cardtrack.com/api/v1/cards?q=${request.query.pokemon}&limit=${limit}`;
-    console.log(url);
 
     try{
         const output = await axios.get(url, {

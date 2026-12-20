@@ -1,9 +1,14 @@
 import { GetDocument } from "./storagehandler.js";
 import { TruncateDecimals } from "./algorithms.js";
 
+/**
+ * Gets user input, gets web service "/M01087633/searchgame", passes along query url, and displays outputs after filtering out adult_only games
+ * @param {string} userInput 
+ * @param {string} id 
+ */
 function SearchGame(userInput, id)
 {
-    console.log("Gonna Seach");
+    //Replace space with + to match syntax of url
     const gameName = userInput.replace(/ /g, "+");
     let htmlCode = "";
     const containerElement = document.getElementById(id);
@@ -11,7 +16,7 @@ function SearchGame(userInput, id)
     GetDocument("searchgame", gameName, "query", "games").then(output => {
         const games = output.output;
         games.forEach(game => {
-            if (game["adult_only"]) return;
+            if (game["adult_only"]) return; //For obvious reasons
             htmlCode += `<div class="SearchGame" onclick="Redirect('${game.link}')">
                                 <img src="${game.image}">
                                 <p class="Title">${game.name}</p>

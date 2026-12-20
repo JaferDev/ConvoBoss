@@ -7,6 +7,8 @@
         <title>ConvoBoss</title>
     </head>
     <body>
+        <!-- LOGIN PAGE -->
+        <!--Contains card container with left card(splash screen) and right card(login container)-->
         <div id="LoginPage" class="Page">
             <div id="LoginCardContainer">
                 <div class="LeftCard">
@@ -40,6 +42,8 @@
             </div>
         </div>
         
+        <!-- REGISTER PAGE -->
+        <!--Contains card container with left card(splash screen) and right card(registration container)-->
         <div id="RegisterPage" class="Page">
             <div id="RegisterContainer">
                 <div class="LeftCard">
@@ -52,10 +56,12 @@
                 <div class="RightCard">
                     <p class="PageHead">REGISTER</p>
                     <div class="LoginContainer">
+                        <!--InputArea contains a <p> label and an <input> side by side-->
                         <div class="InputArea">
                             <p>Email: </p>
                             <input id="email" type="email" placeholder="(e.g. abc@xyz.com)" autofocus maxlength="64">
                         </div>
+                        <!--This <p> is for displaying errors (if any)-->
                         <p id="erroremail" class="Hidden"></p>
                         
                         <div class="InputArea">
@@ -96,6 +102,7 @@
                         
                         <div class="InputArea">
                             <p>Gender: </p>
+                            <!--Selectbox for gender with 3 options-->
                             <select id="gender">
                                 <option value="Male">Male</option>
                                 <option value="Female">Female</option>
@@ -111,7 +118,14 @@
             </div>
         </div>
 
+        <!--Main Page-->
         <div id="MainPage" class="Page">
+            <!--All pages from now on of the structure 
+                <div class="Page">
+                    <div class="ColumnContainer">
+                        <div class="LeftSidebar">
+                        <div class="CentreColumn">
+                        <div class="RightSidebar"> -->
             <div class="ColumnContainer">
                 <div class="LeftSidebar">
                     <img class="Icon" src="sprites/icon.png" title="Home" onclick="ChangePage('LoginPage', true)">
@@ -124,15 +138,20 @@
                     <img class="Icon" src="sprites/game.png" title="Game Details" onclick="ChangePage('GamePage')">
                 </div>
 
+                <!--Unique area-->
                 <div id="CentreColumn">
+                    <!--3 Tabs for 3 different feeds-->
                     <div id="MainTabs" class="Tabs">
                         <p class="Subtitle" id="ForYouBox" onclick="ChangeFeed('For You')">For You</p>
                         <p class="Subtitle" id="FollowingBox" onclick="ChangeFeed('Following')">Following</p>
                         <p class="Subtitle" id="FollowersBox" onclick="ChangeFeed('Followers')">Followers</p>
                     </div>
+
+                    <!--Empty for now, gets filled with various posts matching feed by posthandler.js-->
                     <div id="PostsArea"></div>
                 </div>
                 
+                <!--There for all pages from now on. Consists of: profile pic, username, and logout prompt of logged in user-->
                 <div class="RightProfile" id="mainRightProfile">
                     <img src="sprites/profile.png" class="Icon">
                     <p class="Subtitle">j4hussain1</p>
@@ -140,6 +159,7 @@
             </div>
         </div>
 
+        <!--PROFILE PAGE-->
         <div id="ProfilePage" class="Page">
             <div class="ColumnContainer">
                 <div class="LeftSidebar">
@@ -154,7 +174,10 @@
                 </div>
 
                 <div id="ProfileContainer">
+                    <!--ProfileTop consists of profile picture, username, number of posts, number of followers, and number of following-->
                     <div id="ProfileTop"></div>
+
+                    <!--ProfilePostsContainer consists of posts by specific user-->
                     <div id="ProfilePostsContainer"></div>
                 </div>
 
@@ -179,10 +202,14 @@
                 </div>
 
                 <div id="AboutContainer" class="PageContainer">
+                    <!--Consists of details about this website-->
                     <p class="PageHead">About</p>
-                    <p class="Body">Okay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a testOkay this is a test</p>
+                    <p class="Body">ConvoBoss is a social networking website originally created as a submission by Syed Mohammed Jafer Hussain M01087633 for CW2 of CST2120 in 2026. <br>It began production on November 20 2026 and was completed on December 20 2026. The project took exactly one month to complete.<br> The front-end was created using HTML5, CSS, and JavaScript. All front-end related code is in the public folder while all server-related code is in the root folder in server.mjs. The back-end was created using MongoDB. <br>The server was created using express and session was created using express-session. File Uploads were implemented using express-fileupload. AI and API integration was implemented using axios to communicate with the web services. <br>All API keys are available in the .env file in the root folder. The APIs used are GameBrain (Game Database), CardTracker (Pokemon TCG Database), and Groq (Free LLMs). The model used for AI is openai/gpt-oss-120b. The .env file and /public/uploads folder have not been commited to GitHub.<br>No Generative AI has been used to write any code, or to write the report, or for the video demonstration. Every line of code and text in this project was created by me and me alone. All art in this project(UI and Splash Screen) was also created by me without any AI assistance using Libresprite(Aseprite free version) and Krita</p>
+                    
+                    <!--Section consisting of my contact details-->
                     <div id="ContactMe">
                         <p class="Title" id="ContactHead">Contact Me</p>
+                        <!--Specific contact area (E.g.: github hyperlink + label + github logo)-->
                         <div id="ContactInfo">
                             <a href="https://www.github.com/JaferDev" target="_blank">
                                 <p class="Subtitle">GitHub</p>
@@ -207,6 +234,7 @@
             </div>
         </div>
         
+        <!--CREATE POSTS-->
         <div id="PostPage" class="Page">
             <div class="ColumnContainer">
                 <div class="LeftSidebar">
@@ -223,9 +251,11 @@
                 <div id="CreatePostContainer" class="PageContainer">
                     <div id="CreatePost">
                         <p class="PageHead">CREATE</p>
+                        <!--Text areas since posts may contain a lot more data-->
                         <div class="InputArea">
                             <p>Title: </p>
                             <textarea id="createPostTitle" placeholder="Title..." name="Title"></textarea> 
+                            <!--Shows character count of textarea preceeding it-->
                             <span id="titleCnt" class="Caption">0/64</span>
                         </div>
                         <p class="Hidden" id="errorcreatePostTitle"></p>
@@ -260,6 +290,7 @@
             </div>
         </div>
 
+        <!--SETTINGS PAGE-->
         <div id="SettingsPage" class="Page">
             <div class="ColumnContainer">
                 <div class="LeftSidebar">
@@ -276,6 +307,7 @@
                 <div id="SettingsContainer" class="PageContainer">
                     <p class="PageHead">Settings</p>  
                     <br><br>
+                    <!--Only consists of toggling between light and dark mode for now-->
                     <button class="ToggleLight" onclick="ToggleMode()" id="toggleMode">Toggle Light Mode</button>
                 </div>
                 
@@ -284,9 +316,9 @@
                     <p class="Subtitle">j4hussain1</p>
                 </div>
             </div>
-            
         </div>
 
+        <!--SEARCH PAGE-->
         <div id="SearchPage" class="Page">
             <div class="ColumnContainer">
                 <div class="LeftSidebar">
@@ -302,11 +334,12 @@
 
                 <div id="SearchContainer" class="PageContainer">
                     <p class="PageHead">SEARCH PROFILES</p>
+                    <!--Similar to InputArea-->
                     <div class="SearchBar">
                         <input type="text" placeholder="Enter account name (e.g: ABCD)" id="searchInput">
+                        <!--Search icon or enter key will search-->
                         <img src="sprites/search.png" onclick="SearchUser()">
                     </div>
-
                     <div id="SearchResults"></div>
                 </div>
 
@@ -317,6 +350,7 @@
             </div>
         </div>
 
+        <!--GAME PAGE (API and AI Integration)-->
         <div id="GamePage" class="Page">
             <div class="ColumnContainer">
                 <div class="LeftSidebar">
@@ -331,12 +365,14 @@
                 </div>
 
                 <div id="CentreColumn">
+                    <!--3 Tabs showing search games, search cards, and chatbot-->
                     <div id="MainTabs" class="Tabs">
                         <p class="Subtitle" id="GameBox" onclick="ChangeTab('SearchGame')">Search Games</p>
                         <p class="Subtitle" id="CardBox" onclick="ChangeTab('SearchCard')">Search Cards</p>
                         <p class="Subtitle" id="ChatBox" onclick="ChangeTab('Chatbot')">Chatbot</p>
                     </div>
 
+                    <!--SEARCH GAMES using GameBrain API-->
                     <div id="GameSearchContainer" class="PageContainer">
                         <p class="PageHead">SEARCH GAMES</p>
                         <div class="SearchBar">
@@ -347,6 +383,7 @@
                         <div class="SearchResults" id="GameSearchResults"></div>
                     </div>
                     
+                    <!--SEARCH CARDS using CardTracker API-->
                     <div id="CardSearchContainer" class="PageContainer">
                         <p class="PageHead">SEARCH Cards</p>
                         <div class="SearchBar">
@@ -357,6 +394,7 @@
                         <div class="SearchResults" id="CardSearchResults"></div>
                     </div>
 
+                    <!--Ask LLM question using Groq-->
                     <div id="ChatbotContainer" class="PageContainer">
                         <p class="PageHead">Game Chatbot</p>
                         <div class="Chatbot">

@@ -1,10 +1,13 @@
 import { GetDocument } from "./storagehandler.js";
+/* Bunch of Miscellaneous possibly reusable functions */
 
+/* Get first n elements in a shuffled array */
 function GetFirstN(posts, numPosts)
 {
     return ShuffleArray(posts).slice(0, numPosts);
 }
 
+/* Shuffles an array using Fischer-Yates Algorithm */
 function ShuffleArray(array) 
 {
     for (let i = array.length - 1; i >= 1; i--) {
@@ -14,25 +17,7 @@ function ShuffleArray(array)
     return array;
 }
 
-async function GetUser(username)
-{
-    try{
-        return await GetDocument("users", username, "username").then(output => {
-            if (output.error) return false;
-            return output.users;
-        });
-    }
-    catch(err){console.log(err);}
-}
-
-function GetPost(postID)
-{
-    GetDocument("contents", postID, "postID").then(posts => {
-        if (!posts) return false;
-        return posts[0];
-    })
-}
-
+/* Truncates float value to 2 decimal points */
 function TruncateDecimals(floatValue, decimalCount)
 {
     let multiplier = Math.pow(10, decimalCount),
@@ -42,4 +27,4 @@ function TruncateDecimals(floatValue, decimalCount)
     return truncatedNum / multiplier;
 }
 
-export {GetFirstN, ShuffleArray, GetUser, GetPost, TruncateDecimals};
+export {GetFirstN, ShuffleArray, TruncateDecimals};

@@ -31,6 +31,7 @@ async function ReadSession()
     catch(err) {console.log("Error" + err);}
 }
 
+/** Deletes the session and logs out user */
 async function DeleteSession()
 {
     try {

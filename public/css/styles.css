@@ -44,7 +44,6 @@ body{
 }
 
 /* TopNavbar in home and register */
-
 div.TopNavbar{
     padding: 0;
     margin: 0;
@@ -62,6 +61,7 @@ div.TopNavbar img{
     cursor: pointer;
 }
 
+/*Left sidebar in all pages except login and register*/
 div.LeftSidebar{
     display: flex;
     flex-direction: column;
@@ -98,12 +98,14 @@ div.LeftSidebar img[src="sprites/icon.png"]{
     margin-bottom: 20px;
 }
 
+/*Contains 3 columns. Left column(left sidebar), center column(unique contents), right sidebar(profile and logout)*/
 div.ColumnContainer{
     display: flex;
     flex-direction: row;
     gap: 20px;
 }
 
+/*Common Page*/
 div.PageContainer{
     background-color: var(--surface);
     border: 1px solid var(--neutral);
@@ -198,6 +200,7 @@ p.Success{
 
 /* Commonly used classes */
 
+/*Contains label and an input field side by side. The input field can be an <input> or <textarea> or <select>*/
 div.InputArea{
     width: 80%;
     padding: 5px;
@@ -236,6 +239,7 @@ div.InputArea input, select, textarea{
     width: 65%;
 }
 
+/* Styling the character count */
 div.InputArea span{
     font-size: 20px;
     color: var(--mutedText);
@@ -247,11 +251,16 @@ div.InputArea select option{
     background-color: var(--surface);
 }
 
+textarea{
+    resize: none;
+}
+
 img.Icon{
     width: 60px;
     height: 60px;
 }
 
+/* Button that becomes longer when hovered over */
 .LongButton{
     border: 3px solid transparent;
     border-color: var(--neutral);
@@ -289,6 +298,7 @@ button.hlink{
     padding: 0;
 }
 
+/* Will contain profile info(pfp and username) and logout btn */
 div.RightProfile{
     border: 2px solid var(--mutedText);
     border-radius: 3px;
@@ -329,6 +339,7 @@ div.RightProfile div:hover{
 
 /* Page Specific */
 
+/* Home/login Page */
 div.LeftCard{
     width: 750px;
     height: 700px;
@@ -348,6 +359,8 @@ div.RightCard{
     border: 1px solid var(--neutral);
     background-color: var(--surface);
 }
+
+/* Login Page */
 
 div#LoginCardContainer{
     display: flex;
@@ -388,6 +401,8 @@ div#CentreColumn{
     gap: 10px;
 }
 
+/* Top 3 tabs */
+
 div.Tabs{
     display: flex;
     flex-direction: row;
@@ -416,45 +431,12 @@ div.Tabs p:hover{
     background-color: rgba(255, 255, 255, 0.1);
 }
 
+/* Main Page */
+
 div#PostsArea{
     display: flex;
     flex-direction: column;
     gap: 30px;
-}
-
-img.Refresh{
-    margin-left: auto;
-    margin-right: auto;
-    width: 30px;
-    height: 30px;
-    cursor: pointer;
-}
-
-div.RightSidebar{
-    align-items: center;
-    margin: 0;
-    padding-top: 2%;
-    padding-bottom: 2%;
-    margin-top: 20%;
-    right: 0;
-    display: flex;
-    flex-direction: column;
-    width: 10%;
-    gap: 50px;
-    position: fixed;
-    border: 5px solid var(--surface);
-}
-
-div.RightSidebar img{
-    width: 70px;
-    height: 70px;
-    cursor: pointer;
-
-    transition: all ease 0.3s;
-}
-
-div.RightSidebar img:hover{
-    transform: scale(1.1);
 }
 
 /* Post Card */
@@ -471,6 +453,8 @@ div.Post hr{
     width: 99%;
     color: var(--mutedText);
 }
+
+/* First line of post card */
 
 div.PostHeader{
     margin-top: 2%;
@@ -525,6 +509,7 @@ img.deleteBtn:hover{
     transform: scale(1.05);
 }
 
+/* Content area (title, body, image) */
 div.PostContent{
     display: flex;
     flex-direction: column;
@@ -558,6 +543,7 @@ p.postBody{
     word-wrap:break-word;
 }
 
+/* Footer(desc, date posted, like button) */
 div.PostFooter{
     display: flex;
     flex-direction: row;
@@ -579,6 +565,16 @@ img.postHeart:hover{
     transform: scale(1.1);
 }
 
+p.postDate{
+    position: absolute;
+    right: 18%;
+    font-size: 20px;
+    text-align: left;
+    padding: 0;
+    color: var(--mutedText);
+}
+
+/* AI Summarisation */
 img.postRobot{
     width: 40px;
     height: 40px;
@@ -605,20 +601,7 @@ div.PostSummary p{
     margin: 0;
 }
 
-p.LongInput{
-    max-width: 70%;
-}
-
-p.postDate{
-    position: absolute;
-    right: 18%;
-    font-size: 20px;
-    text-align: left;
-    padding: 0;
-    color: var(--mutedText);
-}
-
-/* Profiles */
+/* Profile Page */
 
 div#ProfileContainer{
     margin-left: 14%;
@@ -677,6 +660,7 @@ div#AboutContainer p.Body{
 div#ContactMe{
     border: 1px solid var(--neutral);
     width: 80%;
+    margin-top: 20px;
     margin-left: auto;
     margin-right: auto;
     transition: all ease 0.3s;
@@ -724,11 +708,6 @@ div#CreatePost{
     justify-items: center;
 }
 
-
-textarea{
-    resize: none;
-}
-
 /* Settings Page */
 
 div#SettingsContainer{
@@ -739,6 +718,7 @@ div#SettingsContainer{
     gap: 5px;
 }
 
+/* Toggle between light and dark mode */
 button.ToggleLight{
     width: 80%;
     margin-left: auto;
@@ -780,6 +760,7 @@ button.ToggleDark:hover{
 }
 
 /* Search Page */
+
 div#SearchContainer{
     width: 60%;
     padding: 5%;
@@ -824,6 +805,7 @@ div.SearchBar img{
     cursor: pointer;
 }
 
+/* Multiple Search Results */
 div.SearchResults{
     background-color: var(--surface);
     border: 1px solid var(--neutral);
@@ -888,7 +870,7 @@ div.SearchProfile div{
     gap: 0;
 }
 
-/* Game */
+/* Game Search Tab*/
 div#GameSearchContainer{
     margin-left: 0;
     width: 90%;
@@ -957,7 +939,7 @@ div.SearchGame div{
 }
 
 div.Chatbot{
-    width: 70%;
+    width: 80%;
     height: 70%;
     border: 1px solid var(--neutral);
     border-radius: 3px;

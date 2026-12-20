@@ -5,6 +5,16 @@ import { GetFirstN } from "./algorithms.js";
 
 let loggedInUser;
 
+/**
+ * Takes various post details, creates Post object, and calls Post.AddToStorage()
+ * @param {string} user 
+ * @param {string} title 
+ * @param {string} body 
+ * @param {string} desc 
+ * @param {string} datePosted 
+ * @param {File} image 
+ * @returns 
+ */
 async function CreatePost(user, title, body, desc, datePosted, image)
 {
     try{
@@ -14,12 +24,32 @@ async function CreatePost(user, title, body, desc, datePosted, image)
     catch(err){console.log("CreatePost", err);}
 }
 
+/**Displays character count when creating post */
+function CheckCharCount(inputId, countId, maxLen)
+{
+    const inputElement = document.getElementById(inputId);
+    const countElement = document.getElementById(countId);
+
+    inputElement.addEventListener("input", function(event)
+    {
+        if (inputElement.value === undefined) countElement.innerHTML = `0/${maxLen}`;
+        else countElement.innerHTML = `${inputElement.value.length}/${maxLen}`;
+    });
+}
+
+/**
+ * Displays at most numPosts of username in id. If profilePage is true, follow button is removed. 
+ * @param {number} numPosts 
+ * @param {string} username 
+ * @param {string} id 
+ * @param {boolean} profilePage 
+ * @param {string} feedType 
+ */
 function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage = false, feedType = "ForYou")
 {
     document.getElementById(id).innerHTML = "";
     ReadSession().then(loggedInUser => {
         GetPosts(feedType, username).then(posts => {
-            console.log(posts);
             if (posts.error) return;
             if (posts.length > numPosts) posts = GetFirstN(posts, numPosts);
             posts.forEach(post => { DisplayPost(post, id, profilePage); });
@@ -27,6 +57,14 @@ function DisplayPosts(numPosts = 5, username = "", id = "PostsArea", profilePage
     });
 }
 
+/**
+ * If feedtype is for you, feed consists of random posts by others
+ * If feedtype is following, feed consists of users you follow
+ * If feedtype if followers, feed consists of users following you
+ * @param {string} feedType 
+ * @param {string} username 
+ * @returns posts based on feedType
+ */
 async function GetPosts(feedType, username)
 {
     try{
@@ -51,6 +89,12 @@ async function GetPosts(feedType, username)
     catch(err){console.log(err);}
 }
 
+/**
+ * Displays a single post under element id
+ * @param {Post} post 
+ * @param {string} id 
+ * @param {boolean} profilePage 
+ */
 function DisplayPost(post, id = "PostsArea", profilePage)
 {
     ReadSession().then(loggedInUsername => {
@@ -59,9 +103,9 @@ function DisplayPost(post, id = "PostsArea", profilePage)
             else loggedInUser = user.users[0];
             GetDocument("users", post.user, "user").then(output => {
                 const postUser = output.users[0];
-                console.log(postUser);
-                console.log(post);
+
                 AddViewer(post);
+                //Template HTML Code for a post
                 const htmlCode = `<div class="Post">
                                     <div class="PostHeader">
                                         <img class="postPFP" src='uploads/${postUser.pfp}' onclick="GoToProfile('${post.user}')">
@@ -89,6 +133,7 @@ function DisplayPost(post, id = "PostsArea", profilePage)
                 
                 document.getElementById(id).innerHTML += htmlCode;
                 if (!profilePage) DisplayFollowing(post);
+
                 DisplayLike(post);
                 CheckIfImg(post);
             });
@@ -97,12 +142,14 @@ function DisplayPost(post, id = "PostsArea", profilePage)
     });
 }
 
+/* If post if loggedInUsers profile, followBtn not displayed */ 
 function CheckIfProfile(profilePage, post)
 {
     if (profilePage) return `<img src="">`;
     return `<img id="followBtn${post.postID}" class="followBtn" src="sprites/followBtn.png" onclick="ClickFollow(${post.postID})">`;
 }
 
+/** Displays image if any */
 function CheckIfImg(post)
 {
     if (post.imgPath == "") return;
@@ -114,12 +161,14 @@ function AddViewer(post)
     PostWebService("view", {postID: post.postID}, "output");
 }
 
+/**Gets the number of days it has been since the post was posted */
 function GetPostDate(date)
 {
     date = Date.parse(date);
     return Math.floor((Date.now() - date) / (1000 * 60 * 60 * 24));
 }
 
+/**Calls /M01087633/like. If user already liked, then unlikes post. If user hasn't liked, then likes post */
 function ClickLike(likedPostID)
 {
     GetDocument("contents", Number(likedPostID), "postID").then(post => {
@@ -130,11 +179,11 @@ function ClickLike(likedPostID)
     });
 }
 
+/**Checks if loggedInUser already followed posts user. If yes, unfollows. If not then follows */
 function ClickFollow(postID)
 {
     let isFollow = false;
     GetDocument("contents", Number(postID), "postID").then(posts => {
-        console.log(posts);
         const post = posts.contents[0];
         GetDocument("users", post.user, "username").then(postUsers => {
             const postUser = postUsers.users[0];
@@ -147,6 +196,7 @@ function ClickFollow(postID)
     });
 }
 
+/**Displays unfollow if following and follow if youre not following */
 function DisplayFollowing(post, isFollow)
 {
     const followBtn = document.getElementById(`followBtn${post.postID}`);
@@ -160,6 +210,7 @@ function DisplayFollowing(post, isFollow)
     else followBtn.src = "sprites/followBtn.png"
 }
 
+/** Displays filled if liked and unfilled if not liked */
 function DisplayLike(post)
 {
     const likeBtn = document.getElementById(`postLike${post.postID}`);
@@ -167,18 +218,7 @@ function DisplayLike(post)
     else likeBtn.src = "sprites/heartunfilled.png";
 }
 
-function CheckCharCount(inputId, countId, maxLen)
-{
-    const inputElement = document.getElementById(inputId);
-    const countElement = document.getElementById(countId);
-
-    inputElement.addEventListener("input", function(event)
-    {
-        if (inputElement.value === undefined) countElement.innerHTML = `0/${maxLen}`;
-        else countElement.innerHTML = `${inputElement.value.length}/${maxLen}`;
-    });
-}
-
+/**Calls POST: /M01087633/summary and displays the LLM's output*/
 function Summarise(postID)
 {
     GetDocument("contents", postID, "postID").then(output => {

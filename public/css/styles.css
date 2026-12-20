@@ -345,7 +345,7 @@ div.LeftCard{
     height: 700px;
     border: 5px var(--neutral) solid;
     border-radius: 7px;
-    background-image: url(../sprites/test.jpg);
+    background-image: url(../sprites/SplashScreen.png);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
